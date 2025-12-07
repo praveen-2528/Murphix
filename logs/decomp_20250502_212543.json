@@ -1,0 +1,13 @@
+{
+  "command": "open this url vnrvjiet.ac.in",
+  "task": "Open the URL vnrvjiet.ac.in",
+  "steps": [
+    {
+      "step": 1,
+      "function": "open_url",
+      "input": {
+        "url": "vnrvjiet.ac.in"
+      }
+    }
+  ]
+}

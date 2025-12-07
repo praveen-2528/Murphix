@@ -1,0 +1,13 @@
+{
+  "command": "which languages can you code?",
+  "task": "which languages can you code?",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "which languages can you code?"
+      }
+    }
+  ]
+}

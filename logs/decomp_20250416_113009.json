@@ -1,0 +1,13 @@
+{
+  "command": "set brightness to full",
+  "task": "Set brightness to full",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 100
+      }
+    }
+  ]
+}

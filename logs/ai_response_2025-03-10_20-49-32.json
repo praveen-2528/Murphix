@@ -1,0 +1,12 @@
+{
+    "task": "Adjust screen brightness",
+    "steps": [
+        {
+            "step": 1,
+            "function": "adjust_brightness",
+            "input": {
+                "brightness_percentage": 40
+            }
+        }
+    ]
+}

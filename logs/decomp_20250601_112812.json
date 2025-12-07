@@ -1,0 +1,20 @@
+{
+  "command": "set brightness to 20% and sound to 0 and seach for telugu songs on google",
+  "task": "Set brightness to 20% and sound to 0",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 20
+      }
+    },
+    {
+      "step": 2,
+      "function": "adjust_volume",
+      "input": {
+        "volume_percentage": 0
+      }
+    }
+  ]
+}

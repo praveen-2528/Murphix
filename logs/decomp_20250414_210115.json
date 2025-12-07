@@ -1,0 +1,13 @@
+{
+  "command": "open youtube.com",
+  "task": "Open YouTube.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "open_website",
+      "input": {
+        "url": "youtube.com"
+      }
+    }
+  ]
+}

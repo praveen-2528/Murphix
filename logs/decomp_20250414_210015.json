@@ -1,0 +1,24 @@
+{
+  "command": "adjust brightness to 50 and sound to full then list alphabets and search for ai research papers in google",
+  "task": "adjust brightness to 50 and sound to full then list alphabets and search for ai research papers in google",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 50
+      }
+    },
+    {
+      "step": 2,
+      "function": "adjust_sound",
+      "input": {
+        "volume_percentage": "full"
+      }
+    },
+    {
+      "step": 3,
+      "function": "list_alphabets"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "command": "generate code in python without any comments about the checking voter elibility by age with a good looking interactive ui",
+  "task": "generate code in python without any comments about the checking voter elibility by age with a good looking interactive ui",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "generate code in python without any comments about the checking voter elibility by age with a good looking interactive ui"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "command": "list features of ai in brief",
+  "task": "list features of ai in brief",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "list features of ai in brief"
+      }
+    }
+  ]
+}

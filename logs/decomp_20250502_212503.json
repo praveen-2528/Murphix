@@ -1,0 +1,13 @@
+{
+  "command": "search google for VNRVJIET",
+  "task": "search google for VNRVJIET",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_google",
+      "input": {
+        "query": "VNRVJIET"
+      }
+    }
+  ]
+}

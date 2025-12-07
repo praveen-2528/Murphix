@@ -1,0 +1,13 @@
+{
+  "command": "who are you",
+  "task": "who are you",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "who are you"
+      }
+    }
+  ]
+}

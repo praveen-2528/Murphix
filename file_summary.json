@@ -1,0 +1,870 @@
+[
+  {
+    "path": "C:\\Users\\manus\\AndroidStudioProjects\\Murphix\\app\\build\\intermediates\\annotation_processor_list\\debug\\javaPreCompileDebug\\annotationProcessors.json",
+    "name": "annotationProcessors.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-30T13:51:13.211841",
+      "modified": "2025-05-30T13:51:13.212198",
+      "last_accessed": "2025-06-16T15:31:11.645139",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Expecting value: line 1 column 1 (char 0)",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\file_indexing.py",
+    "name": "file_indexing.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-16T15:15:27.090378",
+      "modified": "2025-06-20T14:23:51.005275",
+      "last_accessed": "2025-06-20T14:24:25.853988",
+      "size_bytes": 13774,
+      "size_human": "13.5 KB"
+    },
+    "summary": "This Python script appears to be a data indexing and potentially document processing tool. It uses libraries like PyMuPDF, docx, pptx, and PIL to handle various file types (text, code, office documents, images, and data files).  It includes features like progress tracking, file extension filtering, and a mechanism to clean AI responses via `clean_ai_response`. The script organizes files based on their type and uses a home directory for output and progress tracking.",
+    "label": "Indexing"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\file_indexing_progress.json",
+    "name": "file_indexing_progress.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-26T23:49:40",
+      "modified": "2025-08-11T12:47:47.195415",
+      "last_accessed": "2025-08-11T12:47:47.195415",
+      "size_bytes": 3158348,
+      "size_human": "3.0 MB"
+    },
+    "summary": "This content represents the build output artifacts of an Android application project named 'Murphix'. Specifically, it lists files generated during the Android build process \u2013 including the annotation processor list, compatible screen manifest, resource merger, and JNI library merger. These files are commonly used during development to ensure the application builds correctly and functions as expected across different device screen sizes and Android versions. The file hashes are included for version tracking.",
+    "label": "build"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\file_summary.json",
+    "name": "file_summary.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-26T23:49:40",
+      "modified": "2025-08-11T12:47:47.196404",
+      "last_accessed": "2025-08-11T12:47:47.196404",
+      "size_bytes": 43788,
+      "size_human": "42.8 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\main.py",
+    "name": "main.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-26T23:50:20",
+      "modified": "2025-08-11T12:40:24.704811",
+      "last_accessed": "2025-08-11T12:45:58.110651",
+      "size_bytes": 58032,
+      "size_human": "56.7 KB"
+    },
+    "summary": "This Python code snippet utilizes the PyQt6 library to create a GUI application. It initializes UTF-8 encoding for standard input/output/error streams and imports various PyQt6 modules for creating widgets like text edits, buttons, progress bars, and layouts. The code also imports modules for JSON handling, OS interaction, and process monitoring (psutil), suggesting potential features for monitoring or data display within the application. The imports heavily imply a complex GUI application.",
+    "label": "GUI"
+  },
+  {
+    "path": "C:\\Users\\manus\\Downloads\\HallTicket.pdf",
+    "name": "HallTicket.pdf",
+    "type": ".pdf",
+    "metadata": {
+      "created": "2025-06-17T09:41:37.578763",
+      "modified": "2025-06-17T09:41:37.840209",
+      "last_accessed": "2025-06-20T14:25:46.720609",
+      "size_bytes": 405596,
+      "size_human": "396.1 KB"
+    },
+    "summary": "This document is an examination hall ticket for a student (BHUKYA PRAVEEN - 21071A7211) enrolled in UG-AID program under regulation UG-A19. It details the exam timings (AN: 2:00 PM - 5:00 PM, FN: 10:00 AM - 1:00 PM) and specifies the dates and times for three exams: Digital Logic Design (27-05-2025 AN), Probability & Statistics (27-05-2025 FN), and Data Science (06-06-2025 AN). It includes standard examination hall ticket instructions.",
+    "label": "Exam Ticket"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\ai_interface.py",
+    "name": "ai_interface.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-05-02T21:34:46",
+      "modified": "2025-06-20T16:17:54.919771",
+      "last_accessed": "2025-06-20T16:18:58.885436",
+      "size_bytes": 5367,
+      "size_human": "5.2 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\ai_response.json",
+    "name": "ai_response.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-26T23:53:56",
+      "modified": "2025-08-11T12:46:20.818999",
+      "last_accessed": "2025-08-11T12:47:16.878729",
+      "size_bytes": 331,
+      "size_human": "0.3 KB"
+    },
+    "summary": "This task requires a factual investigation to determine the number of highest civilian awards that Narendra Modi has received from foreign nations. The process involves researching the topic using a targeted query, aiming to identify and count relevant awards presented by foreign governments. The focus is on accurately documenting Narendra Modi's international honors.",
+    "label": "Fact-Finding"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\task_executor.py",
+    "name": "task_executor.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-20T16:25:50",
+      "modified": "2025-08-11T12:46:05.402559",
+      "last_accessed": "2025-08-11T12:47:16.873053",
+      "size_bytes": 3689,
+      "size_human": "3.6 KB"
+    },
+    "summary": "This Python code defines a function `execute_task_steps` that processes task data (specifically, a 'steps' list) to execute a series of steps, likely representing individual functions or operations. It loads available modules using `module_loader`, attempts to determine the original user command, and then runs each step within the task. The function is designed to handle potential errors, like invalid task data, and provides logging for execution status.",
+    "label": "TaskExecution"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\modules\\ai_companion.py",
+    "name": "ai_companion.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-14T01:19:40",
+      "modified": "2025-06-20T16:27:42.803943",
+      "last_accessed": "2025-06-20T17:34:28.171311",
+      "size_bytes": 2153,
+      "size_human": "2.1 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\session_context.json",
+    "name": "session_context.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-26T23:53:50",
+      "modified": "2025-08-11T12:46:31.124401",
+      "last_accessed": "2025-08-11T12:47:19.573565",
+      "size_bytes": 2190,
+      "size_human": "2.1 KB"
+    },
+    "summary": "The conversation centers around a user named Praveen repeatedly asking the system to find and open the \u2018main.py\u2019 file. Initially, he states his name and expresses a preference for coffee. He then shifts to unrelated questions, including inquiries about Narendra Modi's awards and the meaning of \u2018i\u2019. The user demonstrates a frustrating attempt to get the AI to perform a specific file operation.",
+    "label": "Interaction"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\modules\\file_search.py",
+    "name": "file_search.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-26T23:20:16.293463",
+      "modified": "2025-06-26T23:24:55.909556",
+      "last_accessed": "2025-06-26T23:29:30.471245",
+      "size_bytes": 1101,
+      "size_human": "1.1 KB"
+    },
+    "summary": "This Python code defines a file search and opening functionality. The `search_files` function takes a search query and returns a list of file paths that match the query across 'Path', 'Type', and 'Snippet' fields from an indexed CSV file named 'index.csv'. The `search_and_open_files` function performs this search and, if there are 1 or 2 matches, it attempts to open those files using an `open_file` function (not defined in this snippet).  It's designed for a simplified file management system.",
+    "label": "Search"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\ai_interface.py",
+    "name": "ai_interface.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-05-02T21:34:46",
+      "modified": "2025-06-20T16:17:54.919771",
+      "last_accessed": "2025-06-26T23:28:57.123476",
+      "size_bytes": 5367,
+      "size_human": "5.2 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\ai_response.json",
+    "name": "ai_response.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-14T02:31:40",
+      "modified": "2025-06-20T20:29:38.251742",
+      "last_accessed": "2025-06-26T23:28:57.124141",
+      "size_bytes": 374,
+      "size_human": "0.4 KB"
+    },
+    "summary": "This content outlines a simple task: generating code for a voter eligibility check. The process involves a generative function receiving the initial query and then a function designed to copy the generated code to the clipboard.  It represents a basic workflow for creating and deploying a tool. This suggests a preliminary stage of software development or automation.",
+    "label": "CodeGeneration"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\create_icons.py",
+    "name": "create_icons.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-14T01:39:32",
+      "modified": "2025-06-14T01:39:32",
+      "last_accessed": "2025-06-26T23:28:57.125144",
+      "size_bytes": 2712,
+      "size_human": "2.6 KB"
+    },
+    "summary": "This Python code defines a function `create_icon` that generates simple icon images using the Pillow (PIL) library. The function takes an icon name (e.g., 'keyboard', 'mic') and a color as input, and it creates a 24x24 pixel image with a transparent background. Based on the icon name, it draws basic shapes \u2013 rectangles or ellipses \u2013 using the specified color and width.  The code demonstrates basic image manipulation and shape drawing within a Python environment.",
+    "label": "image_generation"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\file_indexing.py",
+    "name": "file_indexing.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-16T15:15:27.090378",
+      "modified": "2025-06-20T14:23:51.005275",
+      "last_accessed": "2025-06-26T23:28:57.125144",
+      "size_bytes": 13774,
+      "size_human": "13.5 KB"
+    },
+    "summary": "This Python script, utilizing libraries like PyMuPDF and PyQt5, appears to be designed for indexing and summarizing files.  It supports a wide variety of file types (text, code, office, images, and data) and utilizes techniques like hashing and potentially a threading mechanism (PyQt5). It includes settings for output file names, progress tracking, and file size limits. The core functionality likely involves processing files, potentially generating metadata, and storing the results.",
+    "label": "FileIndexer"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\file_indexing_progress.json",
+    "name": "file_indexing_progress.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-16T15:33:19.322918",
+      "modified": "2025-06-20T20:35:11.007993",
+      "last_accessed": "2025-06-26T23:28:57.127145",
+      "size_bytes": 2589926,
+      "size_human": "2.5 MB"
+    },
+    "summary": "This content represents the build output files generated during the debugging process of an Android application named 'Murphix'. Specifically, it shows files related to resource merging, screen manifest creation, JNI library merging, and annotation processing for the debug build. The timestamps and hash values indicate these files were updated during the build process, likely reflecting changes made to the application's code or resources.",
+    "label": "AndroidBuild"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\file_summary.json",
+    "name": "file_summary.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-16T15:33:19.372249",
+      "modified": "2025-06-20T20:35:11.007993",
+      "last_accessed": "2025-06-26T23:28:57.129145",
+      "size_bytes": 9229,
+      "size_human": "9.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\functions.json",
+    "name": "functions.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-13T15:30:28",
+      "modified": "2025-04-13T15:30:28",
+      "last_accessed": "2025-06-26T23:28:57.130145",
+      "size_bytes": 5327,
+      "size_human": "5.2 KB"
+    },
+    "summary": "This content describes a modular AI system with components for conversational AI, clipboard management, and file management. The core 'ai_companion' module generates responses to queries. The 'clipboard_manager' handles copying and pasting, and executing tasks based on data from `ai_response.json`. Finally, the 'file_management' module allows checking for file existence and copying files. It's designed for interacting with files and utilizing AI-generated responses.",
+    "label": "AI Assistant"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\main.py",
+    "name": "main.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-14T02:40:02",
+      "modified": "2025-06-20T20:15:13.390851",
+      "last_accessed": "2025-06-26T23:28:57.130145",
+      "size_bytes": 51118,
+      "size_human": "49.9 KB"
+    },
+    "summary": "This Python code snippet initializes a PyQt6 application with UTF-8 encoding for input/output streams. It imports necessary PyQt6 modules for creating a GUI application, including widgets like QTextEdit, QPushButton, and QListWidget.  The code also imports modules for handling JSON, system processes (psutil), and date/time.  It's a foundation for a PyQt6 application, likely a desktop application.",
+    "label": "GUI"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\module_loader.py",
+    "name": "module_loader.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-04-13T15:31:00",
+      "modified": "2025-04-13T15:31:00",
+      "last_accessed": "2025-06-26T23:28:57.131145",
+      "size_bytes": 957,
+      "size_human": "0.9 KB"
+    },
+    "summary": "This Python code defines a function `load_modules` that dynamically imports and loads Python modules located within a 'modules' directory. It iterates through `.py` files, dynamically creates module names, and imports them using `importlib.import_module`.  It then extracts and stores callable functions (excluding private ones) from each loaded module into a dictionary, effectively creating a mapping of function names to their corresponding functions.  The code includes error handling for modules that cannot be found.",
+    "label": "ModuleLoader"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\requirements.txt",
+    "name": "requirements.txt",
+    "type": ".txt",
+    "metadata": {
+      "created": "2025-06-20T19:59:18.402329",
+      "modified": "2025-06-20T19:59:22.654610",
+      "last_accessed": "2025-06-26T23:28:57.131145",
+      "size_bytes": 34,
+      "size_human": "0.0 KB"
+    },
+    "summary": "This content relates to several popular Python libraries used for document manipulation and AI interaction. `python-docx` is for working with Microsoft Word documents (.docx). `PyPDF2` and `fitz` (a Python wrapper for PDFminer) are used for PDF processing. `openai` represents the OpenAI API, allowing for interaction with models like GPT for tasks like text generation and analysis. The combination suggests projects involving document processing, PDF extraction, and potentially utilizing AI to automate or enhance these processes.",
+    "label": "document_processing"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\session_context.json",
+    "name": "session_context.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-06-20T18:57:15.665980",
+      "modified": "2025-06-20T20:29:33.334150",
+      "last_accessed": "2025-06-26T23:28:57.131145",
+      "size_bytes": 503,
+      "size_human": "0.5 KB"
+    },
+    "summary": "The conversation centers around a user named Praveen who repeatedly introduces himself and expresses interest in voter eligibility. He initially asks about his identity and then requests a Python script for checking voter eligibility.  He then inquires about the location of a saved file, suggesting a prior attempt to generate the script. The conversation appears to be exploratory and possibly related to a coding project.",
+    "label": "identity"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\task_executor.py",
+    "name": "task_executor.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-14T01:10:38",
+      "modified": "2025-06-20T16:25:50.096901",
+      "last_accessed": "2025-06-26T23:28:57.132618",
+      "size_bytes": 3231,
+      "size_human": "3.2 KB"
+    },
+    "summary": "This code defines a function `execute_task_steps` that processes task data, loads available modules via `module_loader`, and executes a sequence of steps defined within the task data. It handles loading modules, attempting to infer the original user command, and provides a basic callback mechanism. The function returns None if the input task data is invalid.",
+    "label": "TaskExecution"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\icons\\logo.png",
+    "name": "logo.png",
+    "type": ".png",
+    "metadata": {
+      "created": "2025-06-14T01:59:04",
+      "modified": "2025-06-14T01:59:04",
+      "last_accessed": "2025-06-26T23:28:57.133623",
+      "size_bytes": 466157,
+      "size_human": "455.2 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Image"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_20-47-44.json",
+    "name": "ai_response_2025-03-10_20-47-44.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.134622",
+      "size_bytes": 1213,
+      "size_human": "1.2 KB"
+    },
+    "summary": "This content outlines a sequence of automated tasks designed to organize files and create documentation. The system creates a 'ProjectX' folder, moves all .txt files from the user's Documents folder into it, generates a new 'Meeting_Summary.txt' file, plays music, adjusts the volume, and then puts the system to sleep.  It represents a basic automation script.",
+    "label": "Automation"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_20-48-32.json",
+    "name": "ai_response_2025-03-10_20-48-32.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.134622",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_20-49-32.json",
+    "name": "ai_response_2025-03-10_20-49-32.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.134622",
+      "size_bytes": 244,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content describes a task to adjust the screen brightness to 40%. The task is broken down into a single step that utilizes an `adjust_brightness` function. This function takes a `brightness_percentage` input, which is set to 40. This suggests a process for controlling a display's brightness level.",
+    "label": "brightness"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_20-51-44.json",
+    "name": "ai_response_2025-03-10_20-51-44.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.135623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_20-54-59.json",
+    "name": "ai_response_2025-03-10_20-54-59.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.135623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_20-56-44.json",
+    "name": "ai_response_2025-03-10_20-56-44.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.135623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_21-01-47.json",
+    "name": "ai_response_2025-03-10_21-01-47.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.136623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_21-24-48.json",
+    "name": "ai_response_2025-03-10_21-24-48.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.136623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_21-27-10.json",
+    "name": "ai_response_2025-03-10_21-27-10.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.136623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_21-31-58.json",
+    "name": "ai_response_2025-03-10_21-31-58.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.137623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\ai_response_2025-03-10_21-35-29.json",
+    "name": "ai_response_2025-03-10_21-35-29.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-08T19:36:38",
+      "modified": "2025-04-08T19:36:38",
+      "last_accessed": "2025-06-26T23:28:57.137623",
+      "size_bytes": 2,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250413_195756.json",
+    "name": "decomp_20250413_195756.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-13T19:57:56",
+      "modified": "2025-04-13T19:57:56",
+      "last_accessed": "2025-06-26T23:28:57.137623",
+      "size_bytes": 208,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a conversational interaction where a user is asking the system for its identity. The system, as defined by the 'steps', responds by utilizing a 'generate_text' function to craft a textual answer to the question 'Who are you?'.  This demonstrates a basic dialogue turn and the system's ability to produce a response to a simple query.",
+    "label": "question"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250413_202613.json",
+    "name": "decomp_20250413_202613.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-13T20:26:12",
+      "modified": "2025-04-13T20:26:12",
+      "last_accessed": "2025-06-26T23:28:57.138623",
+      "size_bytes": 205,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a conversational interaction where a user asks a system for its identity \u2013 specifically, 'who are you'. The system, through a 'generate_text' function, attempts to fulfill this request by generating a response related to its role and purpose.  It's a fundamental question in any chatbot or AI interaction, driving the system to self-identify.",
+    "label": "question"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250413_202926.json",
+    "name": "decomp_20250413_202926.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-13T20:29:26",
+      "modified": "2025-04-13T20:29:26",
+      "last_accessed": "2025-06-26T23:28:57.138623",
+      "size_bytes": 241,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a conversation turn focused on retrieving information. The user asked 'what was the last task?', and the system responded by initiating a process to generate a text response to that query. The underlying goal appears to be tracking the history of tasks and providing the user with the most recently completed one.",
+    "label": "query"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_205636.json",
+    "name": "decomp_20250414_205636.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T20:56:36",
+      "modified": "2025-04-14T20:56:36",
+      "last_accessed": "2025-06-26T23:28:57.138623",
+      "size_bytes": 208,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a conversational interaction where a user asks the system, \"who are you?\" The system processes this as a task and initiates a text generation function to respond to the question. Essentially, it outlines a simple dialogue flow involving a user query and a system\u2019s automated response generation. This demonstrates a basic intent recognition and response mechanism.",
+    "label": "chatbot"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_205707.json",
+    "name": "decomp_20250414_205707.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T20:57:06",
+      "modified": "2025-04-14T20:57:06",
+      "last_accessed": "2025-06-26T23:28:57.139622",
+      "size_bytes": 256,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a request to generate a concise overview of Artificial Intelligence (AI) features. The system, through a 'generate_text' function, will respond with a brief description outlining key characteristics of AI, likely focusing on areas like machine learning, deep learning, natural language processing, and computer vision. The task is straightforward: a brief summary of AI's core functionalities.",
+    "label": "request"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_205756.json",
+    "name": "decomp_20250414_205756.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T20:57:56",
+      "modified": "2025-04-14T20:57:56",
+      "last_accessed": "2025-06-26T23:28:57.139622",
+      "size_bytes": 202,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a command to \"sound half.\" It outlines a task where a function, specifically 'generate_text', is called with the input query \"sound half.\"  This suggests a system designed to process audio commands or generate responses related to volume adjustments or similar concepts. The process is a single-step operation, prioritizing immediate action based on the user's request.",
+    "label": "audio"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_205840.json",
+    "name": "decomp_20250414_205840.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T20:58:40",
+      "modified": "2025-04-14T20:58:40",
+      "last_accessed": "2025-06-26T23:28:57.139622",
+      "size_bytes": 232,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a task instruction: \"Make a sound to half.\"  It outlines a single step where a text generation function is invoked with the exact query. The task itself is relatively simple, likely intended to test a language model's ability to understand and respond to a basic command. The task's intent seems to be a simple prompt for a sound-related response.",
+    "label": "Prompt"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_205856.json",
+    "name": "decomp_20250414_205856.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T20:58:56",
+      "modified": "2025-04-14T20:58:56",
+      "last_accessed": "2025-06-26T23:28:57.139622",
+      "size_bytes": 225,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a command to adjust audio volume.  The task is to set the volume to 50%. The system performs this by executing an 'adjust_volume' function with a volume percentage input of 50. This likely represents a user interface action or a programmatic control to modify audio levels.",
+    "label": "volume"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_205912.json",
+    "name": "decomp_20250414_205912.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T20:59:12",
+      "modified": "2025-04-14T20:59:12",
+      "last_accessed": "2025-06-26T23:28:57.141126",
+      "size_bytes": 232,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a command to adjust the brightness of a device to 60%. The command is broken down into a single step: `adjust_brightness` with the `brightness_percentage` input set to 60. This illustrates a typical interaction where a user requests a specific light level adjustment through a system.",
+    "label": "control"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_210015.json",
+    "name": "decomp_20250414_210015.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T21:00:14",
+      "modified": "2025-04-14T21:00:14",
+      "last_accessed": "2025-06-26T23:28:57.141126",
+      "size_bytes": 603,
+      "size_human": "0.6 KB"
+    },
+    "summary": "This content describes a sequence of actions for a virtual assistant or device. It instructs the system to set the brightness to 50%, increase the sound volume to full, and then generate a list of the alphabet. Finally, it directs the system to perform a Google search for AI research papers. This represents a task automation and information retrieval workflow.",
+    "label": "automation"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_210100.json",
+    "name": "decomp_20250414_210100.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T21:01:00",
+      "modified": "2025-04-14T21:01:00",
+      "last_accessed": "2025-06-26T23:28:57.141126",
+      "size_bytes": 263,
+      "size_human": "0.3 KB"
+    },
+    "summary": "This content represents a task to perform a Google search for AI research papers. The system utilizes a 'search_google' function, providing the query 'ai research papers' to initiate the search. This aligns with a typical information retrieval workflow, specifically focused on gathering academic resources related to artificial intelligence.",
+    "label": "search"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250414_210115.json",
+    "name": "decomp_20250414_210115.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-14T21:01:14",
+      "modified": "2025-04-14T21:01:14",
+      "last_accessed": "2025-06-26T23:28:57.142131",
+      "size_bytes": 209,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a command to open the YouTube website. The 'open_website' function is triggered with the URL 'youtube.com'. The task is straightforward: to execute a web browser action to load the YouTube homepage. This is a typical example of a command sequence for a task automation system or a simple instruction for a user.",
+    "label": "web_access"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250416_112928.json",
+    "name": "decomp_20250416_112928.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-16T11:29:28",
+      "modified": "2025-04-16T11:29:28",
+      "last_accessed": "2025-06-26T23:28:57.142635",
+      "size_bytes": 451,
+      "size_human": "0.4 KB"
+    },
+    "summary": "This content represents a task instruction for a system to execute two actions: first, it sets the screen brightness to 40%. Second, it utilizes Google search to find research papers related to artificial intelligence. The provided data outlines the steps involved, detailing the specific function and input parameters for each action within the system.  It's a simple automation command.",
+    "label": "automation"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250416_113009.json",
+    "name": "decomp_20250416_113009.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-04-16T11:30:08",
+      "modified": "2025-04-16T11:30:08",
+      "last_accessed": "2025-06-26T23:28:57.142635",
+      "size_bytes": 237,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content describes a command to set the brightness of a device to its maximum level. The command utilizes the `adjust_brightness` function, passing a `brightness_percentage` of 100. This indicates a straightforward action to control screen or display brightness, likely for optimal visibility.",
+    "label": "brightness"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_211624.json",
+    "name": "decomp_20250502_211624.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:16:24",
+      "modified": "2025-05-02T21:16:24",
+      "last_accessed": "2025-06-26T23:28:57.142635",
+      "size_bytes": 208,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a user's request for the AI's identity. The system received the query 'who are you?' and triggered a function to generate a text response. This highlights a typical interaction where a user seeks information about the AI's nature or purpose. The process is centered around a simple question-answer flow.",
+    "label": "query"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_212406.json",
+    "name": "decomp_20250502_212406.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:24:06",
+      "modified": "2025-05-02T21:24:06",
+      "last_accessed": "2025-06-26T23:28:57.143543",
+      "size_bytes": 205,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a user's request for information \u2013 specifically, \"who are you.\" The data details a conversational interaction where a system (likely a chatbot or AI assistant) received this query and initiated a task to generate a response. The process involves a single step of generating text based on the input query.  Essentially, it\u2019s a simple, direct question and the system\u2019s corresponding response generation.",
+    "label": "question"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_212438.json",
+    "name": "decomp_20250502_212438.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:24:38",
+      "modified": "2025-05-02T21:24:38",
+      "last_accessed": "2025-06-26T23:28:57.143543",
+      "size_bytes": 215,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a search request. The system received a command to \"search for VNRVJIET\". The task is explicitly defined as a search operation with the query \"VNRVJIET\". This is a straightforward example of a search command and its execution breakdown.",
+    "label": "search"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_212503.json",
+    "name": "decomp_20250502_212503.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:25:02",
+      "modified": "2025-05-02T21:25:02",
+      "last_accessed": "2025-06-26T23:28:57.143543",
+      "size_bytes": 232,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a task instruction to perform a Google search. The system is designed to execute this instruction by calling the 'search_google' function, passing the query string 'VNRVJIET' to initiate a search on Google. The goal is to retrieve information related to the provided string.",
+    "label": "search"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_212543.json",
+    "name": "decomp_20250502_212543.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:25:42",
+      "modified": "2025-05-02T21:25:42",
+      "last_accessed": "2025-06-26T23:28:57.144642",
+      "size_bytes": 234,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a command to open a specific URL \u2013 vnrvjiet.ac.in.  The task is clearly defined as 'Open the URL' and broken down into a single step using an 'open_url' function, providing the URL as input. This indicates a process automation or task execution scenario, likely involving a system or bot that can handle web navigation.",
+    "label": "navigation"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_212620.json",
+    "name": "decomp_20250502_212620.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:26:20",
+      "modified": "2025-05-02T21:26:20",
+      "last_accessed": "2025-06-26T23:28:57.144642",
+      "size_bytes": 457,
+      "size_human": "0.4 KB"
+    },
+    "summary": "This content describes a command to control a device. The command involves setting the screen brightness to 100% and then performing a Google search for \"malla reddy college\". The process is broken down into two distinct steps: adjusting the brightness and executing the Google search. This suggests a task automation or smart device control scenario.",
+    "label": "automation"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\murphix-offline-ai-launch-main\\Murphix\\logs\\decomp_20250502_212836.json",
+    "name": "decomp_20250502_212836.json",
+    "type": ".json",
+    "metadata": {
+      "created": "2025-05-02T21:28:36",
+      "modified": "2025-05-02T21:28:36",
+      "last_accessed": "2025-06-26T23:28:57.144642",
+      "size_bytes": 248,
+      "size_human": "0.2 KB"
+    },
+    "summary": "This content represents a user's request to find the weather in Hyderabad. The system translates this into a 'search_weather' function call, passing 'Hyderabad' as the location parameter. This structured data outlines the intent, task, and the specific function needed to fulfill the user's request, suitable for a chatbot or voice assistant implementation.",
+    "label": "weather"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\modules\\file_indexing.py",
+    "name": "file_indexing.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-06-09T01:54:18",
+      "modified": "2025-06-26T23:33:23.751079",
+      "last_accessed": "2025-06-26T23:46:16.348029",
+      "size_bytes": 2748,
+      "size_human": "2.7 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\-1.14-windows.xml",
+    "name": "-1.14-windows.xml",
+    "type": ".xml",
+    "metadata": {
+      "created": "2025-07-10T10:36:15.108386",
+      "modified": "2025-07-10T10:35:52.517962",
+      "last_accessed": "2025-08-11T11:57:35.659996",
+      "size_bytes": 6579,
+      "size_human": "6.4 KB"
+    },
+    "summary": "This XML file represents a VirtualBox machine configuration. It details a virtual machine named 'Pie64' running Linux, along with its associated storage media \u2013 three virtual disk images (fastboot.vdi, Root.vhd, and Data.vhdx) \u2013 all managed within the VirtualBox environment.  The configuration includes settings for the virtual machine's hardware and storage. It\u2019s crucial to avoid manual edits while VirtualBox applications are running to prevent data loss.",
+    "label": "Configuration"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\Murphix\\modules\\internet_research.py",
+    "name": "internet_research.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-08-11T11:46:34.781788",
+      "modified": "2025-08-11T12:38:31.031221",
+      "last_accessed": "2025-08-11T12:45:58.404425",
+      "size_bytes": 15282,
+      "size_human": "14.9 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\teja-coding\\teja.html",
+    "name": "teja.html",
+    "type": ".html",
+    "metadata": {
+      "created": "2025-08-11T12:04:50.526573",
+      "modified": "2025-08-11T12:05:01.175552",
+      "last_accessed": "2025-08-11T12:05:01.175552",
+      "size_bytes": 0,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  },
+  {
+    "path": "C:\\Users\\manus\\Desktop\\teja-coding\\teja.py",
+    "name": "teja.py",
+    "type": ".py",
+    "metadata": {
+      "created": "2025-08-11T12:03:38.947194",
+      "modified": "2025-08-11T12:05:36.505988",
+      "last_accessed": "2025-08-11T12:45:59.429635",
+      "size_bytes": 15,
+      "size_human": "0.0 KB"
+    },
+    "summary": "Gemma error: Invalid JSON output",
+    "label": "Unlabeled"
+  }
+]

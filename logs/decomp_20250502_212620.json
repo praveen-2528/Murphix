@@ -1,0 +1,20 @@
+{
+  "command": "set brightness to 100% and search google for malla reddy college",
+  "task": "Set brightness to 100% and search google for malla reddy college",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 100
+      }
+    },
+    {
+      "step": 2,
+      "function": "search_google",
+      "input": {
+        "query": "malla reddy college"
+      }
+    }
+  ]
+}

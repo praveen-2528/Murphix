@@ -1,0 +1,42 @@
+{
+    "task": "Create folder 'ProjectX', move .txt files from Documents, type in Meeting Notes into new Notepad file named Meeting_Summary.txt, play next music track, adjust volume to 35%, and put system to sleep.",
+    "steps": [
+        {
+            "step": 1,
+            "function": "create_file",
+            "input": {
+                "file_name": "ProjectX"
+            }
+        },
+        {
+            "step": 2,
+            "function": "move_file",
+            "input": {
+                "source": "C:\\Users\\User\\Documents\\*.txt",
+                "destination": "C:\\Users\\User\\Projects\\ProjectX\\"
+            }
+        },
+        {
+            "step": 3,
+            "function": "execute_media_commands",
+            "input": {}
+        },
+        {
+            "step": 4,
+            "function": "create_file",
+            "input": {
+                "file_name": "Meeting_Summary.txt"
+            }
+        },
+        {
+            "step": 5,
+            "function": "paste_from_clipboard",
+            "input": {}
+        },
+        {
+            "step": 6,
+            "function": "execute_media_commands",
+            "input": {}
+        }
+    ]
+}

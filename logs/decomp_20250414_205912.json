@@ -1,0 +1,13 @@
+{
+  "command": "brightness to 60",
+  "task": "Adjust brightness to 60.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 60
+      }
+    }
+  ]
+}

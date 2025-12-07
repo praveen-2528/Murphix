@@ -1,0 +1,13 @@
+{
+  "command": "search for VNRVJIET",
+  "task": "search for VNRVJIET",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_for",
+      "input": {
+        "query": "VNRVJIET"
+      }
+    }
+  ]
+}

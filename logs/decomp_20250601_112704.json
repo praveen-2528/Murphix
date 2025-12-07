@@ -1,0 +1,13 @@
+{
+  "command": "search for ssc cgl previous year paper",
+  "task": "search for ssc cgl previous year paper",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_google",
+      "input": {
+        "query": "ssc cgl previous year paper"
+      }
+    }
+  ]
+}

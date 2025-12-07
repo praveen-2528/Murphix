@@ -1,0 +1,13 @@
+{
+  "command": "create a 75day hard challege list to do",
+  "task": "create a 75day hard challege list to do",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "create a 75day hard challege list to do"
+      }
+    }
+  ]
+}

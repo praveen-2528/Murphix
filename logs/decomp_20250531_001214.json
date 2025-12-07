@@ -1,0 +1,27 @@
+{
+  "command": "set brightness to 50% and sound to 0 then say me your favorite indian actor and also say me why?",
+  "task": "Set brightness to 50% and sound to 0 then say me your favorite indian actor and also say me why?",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 50
+      }
+    },
+    {
+      "step": 2,
+      "function": "adjust_volume",
+      "input": {
+        "volume_percentage": 0
+      }
+    },
+    {
+      "step": 3,
+      "function": "generate_text",
+      "input": {
+        "query": "Say me your favorite indian actor and also say me why?"
+      }
+    }
+  ]
+}

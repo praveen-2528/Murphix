@@ -1,0 +1,13 @@
+{
+  "command": "say me about ssc cgl tier-1",
+  "task": "say me about ssc cgl tier-1",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "Tell me about SSC CGL Tier 1."
+      }
+    }
+  ]
+}

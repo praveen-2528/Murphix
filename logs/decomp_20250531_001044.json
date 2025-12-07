@@ -1,0 +1,13 @@
+{
+  "command": "if you have eyes which movie would you watch",
+  "task": "if you have eyes which movie would you watch",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "if you have eyes which movie would you watch"
+      }
+    }
+  ]
+}

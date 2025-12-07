@@ -1,0 +1,20 @@
+{
+  "command": "suggest a best movie and search it on google",
+  "task": "suggest a best movie and search it on google",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "suggest a best movie"
+      }
+    },
+    {
+      "step": 2,
+      "function": "search_google",
+      "input": {
+        "query": "best movie"
+      }
+    }
+  ]
+}

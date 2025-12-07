@@ -1,0 +1,13 @@
+{
+  "command": "search for weather at hyderabad",
+  "task": "Search for weather at Hyderabad.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_weather",
+      "input": {
+        "location": "Hyderabad"
+      }
+    }
+  ]
+}

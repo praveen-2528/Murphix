@@ -1,0 +1,202 @@
+{
+    "modules.ai_companion": {
+        "generate_text": {
+            "description": "Generates a conversational AI response for the given query.",
+            "parameters": [
+                "query"
+            ]
+        }
+    },
+    "modules.clipboard_manager": {
+        "copy_to_clipboard": {
+            "description": "Copies text to clipboard.",
+            "parameters": [
+                "text"
+            ]
+        },
+        "execute_clipboard_tasks": {
+            "description": "Reads `ai_response.json` and executes clipboard tasks.",
+            "parameters": []
+        },
+        "paste_from_clipboard": {
+            "description": "Pastes text from clipboard.",
+            "parameters": []
+        }
+    },
+    "modules.file_management": {
+        "check_file_exists": {
+            "description": "Checks if a file exists.",
+            "parameters": [
+                "file_path"
+            ]
+        },
+        "copy_file": {
+            "description": "Copies a file to a new location.",
+            "parameters": [
+                "source",
+                "destination"
+            ]
+        },
+        "create_file": {
+            "description": "Creates a file in the root directory.",
+            "parameters": [
+                "file_name"
+            ]
+        },
+        "delete_file": {
+            "description": "Deletes a file if it exists.",
+            "parameters": [
+                "file_path"
+            ]
+        },
+        "move_file": {
+            "description": "Moves a file to a new location.",
+            "parameters": [
+                "source",
+                "destination"
+            ]
+        },
+        "open_file": {
+            "description": "Opens any file.",
+            "parameters": [
+                "file_path"
+            ]
+        },
+        "open_last_created_file": {
+            "description": "Opens the last created document if it exists.",
+            "parameters": []
+        },
+        "rename_file": {
+            "description": "Renames a file.",
+            "parameters": [
+                "old_name",
+                "new_name"
+            ]
+        }
+    },
+    "modules.media_control": {
+        "execute_media_commands": {
+            "description": "Reads `ai_response.json` and executes media-related tasks.",
+            "parameters": []
+        },
+        "next_track": {
+            "description": "Skips to next track.",
+            "parameters": []
+        },
+        "play_pause": {
+            "description": "Toggles play/pause.",
+            "parameters": []
+        },
+        "previous_track": {
+            "description": "Goes to previous track.",
+            "parameters": []
+        }
+    },
+    "modules.network_utils": {
+        "check_internet_speed": {
+            "description": "Checks download & upload speed and returns the results.",
+            "parameters": []
+        }
+    },
+    "modules.system_settings": {
+        "adjust_brightness": {
+            "description": "Sets screen brightness.",
+            "parameters": [
+                "brightness_percentage"
+            ]
+        },
+        "adjust_volume": {
+            "description": "Sets system volume to the given percentage.",
+            "parameters": [
+                "volume_percentage"
+            ]
+        },
+        "execute_system_commands": {
+            "description": "Reads `ai_response.json` and executes system-related tasks.",
+            "parameters": []
+        },
+        "lock_screen": {
+            "description": "Locks the screen.",
+            "parameters": []
+        },
+        "maximize_all_windows": {
+            "description": "Restores minimized windows.",
+            "parameters": []
+        },
+        "minimize_all_windows": {
+            "description": "Minimizes all open windows.",
+            "parameters": []
+        },
+        "restart_system": {
+            "description": "Restarts the computer.",
+            "parameters": []
+        },
+        "shutdown_system": {
+            "description": "Shuts down the computer.",
+            "parameters": []
+        },
+        "sleep_system": {
+            "description": "Puts the system to sleep.",
+            "parameters": []
+        }
+    },
+    "modules.task_scheduling": {
+        "execute_reminders": {
+            "description": "Reads ai_response.json and executes reminders dynamically.",
+            "parameters": []
+        },
+        "set_reminder": {
+            "description": "Sets a reminder after a delay.",
+            "parameters": [
+                "message",
+                "delay_seconds"
+            ]
+        }
+    },
+    "modules.web_automation": {
+        "check_website_status": {
+            "description": "Checks if a website is online.",
+            "parameters": [
+                "url"
+            ]
+        },
+        "open_url": {
+            "description": "Opens a website in the default web browser.",
+            "parameters": [
+                "url"
+            ]
+        },
+        "search_google": {
+            "description": "Searches a query on Google.",
+            "parameters": [
+                "query"
+            ]
+        }
+    },
+    "modules.internet_research": {
+        "research_topic": {
+            "description": "Research a topic comprehensively by searching multiple sources and providing a detailed answer.",
+            "parameters": [
+                "query"
+            ]
+        },
+        "search_web": {
+            "description": "Search the web for information about a query and provide a comprehensive answer.",
+            "parameters": [
+                "query"
+            ]
+        },
+        "get_latest_news": {
+            "description": "Get latest news about a specific topic by searching recent sources.",
+            "parameters": [
+                "topic"
+            ]
+        },
+        "fact_check": {
+            "description": "Fact check a specific claim or statement by researching multiple sources.",
+            "parameters": [
+                "claim"
+            ]
+        }
+    }
+}

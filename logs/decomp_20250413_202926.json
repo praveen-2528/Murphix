@@ -1,0 +1,13 @@
+{
+  "command": "what was the last task?",
+  "task": "what was the last task?",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "what was the last task?"
+      }
+    }
+  ]
+}

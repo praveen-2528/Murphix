@@ -1,0 +1,13 @@
+{
+  "command": "search google mlrit",
+  "task": "search google mlrit",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_google",
+      "input": {
+        "query": "mlrit"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "command": "what can you do?",
+  "task": "what can you do?",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "what can you do?"
+      }
+    }
+  ]
+}

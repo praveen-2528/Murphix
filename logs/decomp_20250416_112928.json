@@ -1,0 +1,20 @@
+{
+  "command": "set brightness to 40% and search google for ai research papers",
+  "task": "Set brightness to 40% and search google for ai research papers",
+  "steps": [
+    {
+      "step": 1,
+      "function": "adjust_brightness",
+      "input": {
+        "brightness_percentage": 40
+      }
+    },
+    {
+      "step": 2,
+      "function": "search_google",
+      "input": {
+        "query": "ai research papers"
+      }
+    }
+  ]
+}

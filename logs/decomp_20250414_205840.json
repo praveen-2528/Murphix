@@ -1,0 +1,13 @@
+{
+  "command": "make sound to half",
+  "task": "Make a sound to half.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "Make a sound to half."
+      }
+    }
+  ]
+}

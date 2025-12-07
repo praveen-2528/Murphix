@@ -1,0 +1,13 @@
+{
+  "command": "search google for ai research papers",
+  "task": "Search Google for AI research papers.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_google",
+      "input": {
+        "query": "ai research papers"
+      }
+    }
+  ]
+}

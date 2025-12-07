@@ -1,0 +1,27 @@
+{
+  "command": "list items needed in chicken masala , open this url https://www.youtube.com/watch?v=-BmqBRCMtgA and adjust sound to 100%",
+  "task": "List items needed in chicken masala and open this url https://www.youtube.com/watch?v=-BmqBRCMtgA and adjust sound to 100%.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "List items needed in chicken masala"
+      }
+    },
+    {
+      "step": 2,
+      "function": "open_url",
+      "input": {
+        "url": "https://www.youtube.com/watch?v=-BmqBRCMtgA"
+      }
+    },
+    {
+      "step": 3,
+      "function": "adjust_volume",
+      "input": {
+        "volume_percentage": 100
+      }
+    }
+  ]
+}

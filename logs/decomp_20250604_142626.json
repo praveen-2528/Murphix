@@ -1,0 +1,13 @@
+{
+  "command": "create folder named Allynt ",
+  "task": "create folder named Allynt",
+  "steps": [
+    {
+      "step": 1,
+      "function": "create_folder",
+      "input": {
+        "folder_name": "Allynt"
+      }
+    }
+  ]
+}

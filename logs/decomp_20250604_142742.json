@@ -1,0 +1,13 @@
+{
+  "command": "help me with spices required for making a chicken biryani",
+  "task": "Provide a list of spices required for making a chicken biryani.",
+  "steps": [
+    {
+      "step": 1,
+      "function": "generate_text",
+      "input": {
+        "query": "Provide a list of spices required for making a chicken biryani."
+      }
+    }
+  ]
+}

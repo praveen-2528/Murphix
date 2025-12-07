@@ -1,0 +1,13 @@
+{
+  "command": "search google for ssc.gov.in",
+  "task": "search google for ssc.gov.in",
+  "steps": [
+    {
+      "step": 1,
+      "function": "search_google",
+      "input": {
+        "query": "ssc.gov.in"
+      }
+    }
+  ]
+}

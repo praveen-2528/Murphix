@@ -1,0 +1,10 @@
+{
+  "command": "list files",
+  "task": "List all files",
+  "steps": [
+    {
+      "step": 1,
+      "function": "list_files"
+    }
+  ]
+}
