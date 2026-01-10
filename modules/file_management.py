@@ -3,22 +3,45 @@ import shutil
 
 LAST_CREATED_FILE = "last_created_file.txt"  # Stores the last created file path
 
+# Default path for file creation (Desktop)
+DEFAULT_PATH = os.path.join(os.path.expanduser("~"), "Desktop")
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))  # 🔹 Root directory of the project
-
-def create_file(file_name):
-    """Creates a file in the root directory."""
+def create_file(file_name, path=None):
+    """Creates a file. If path is not provided, creates on Desktop."""
     try:
-        # 🔹 Ensure the file is saved in the root directory
-        file_path = os.path.join(ROOT_DIR, file_name)
-
-        # 🔹 Create an empty file
+        # Use provided path or default to Desktop
+        if path:
+            # Handle common path shortcuts
+            if path.lower() in ["desktop", "~/desktop"]:
+                target_dir = os.path.join(os.path.expanduser("~"), "Desktop")
+            elif path.lower() in ["documents", "~/documents"]:
+                target_dir = os.path.join(os.path.expanduser("~"), "Documents")
+            elif path.lower() in ["downloads", "~/downloads"]:
+                target_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+            else:
+                target_dir = path
+        else:
+            target_dir = DEFAULT_PATH
+        
+        # Ensure directory exists
+        if not os.path.exists(target_dir):
+            os.makedirs(target_dir)
+        
+        file_path = os.path.join(target_dir, file_name)
+        
+        # Create the file
         with open(file_path, "w") as file:
             file.write("")
-
-        print(f"✅ File '{file_path}' created successfully in the root directory.")
+        
+        # Save as last created file
+        with open(LAST_CREATED_FILE, "w") as f:
+            f.write(file_path)
+        
+        print(f"✅ File '{file_name}' created at {file_path}")
+        return f"File created: {file_path}"
     except Exception as e:
         print(f"❌ Error creating file: {e}")
+        return f"Error: {e}"
 
 
 ### ✅ File Deletion

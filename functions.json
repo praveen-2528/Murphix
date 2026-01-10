@@ -38,9 +38,10 @@
             ]
         },
         "create_file": {
-            "description": "Creates a file in the root directory.",
+            "description": "Creates a file. Use 'Desktop', 'Documents', 'Downloads' for path, or a full path. If no path provided, creates on Desktop.",
             "parameters": [
-                "file_name"
+                "file_name",
+                "path"
             ]
         },
         "delete_file": {

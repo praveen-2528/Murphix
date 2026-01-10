@@ -33,7 +33,7 @@ import ollama
 
 # Import module functions
 from modules.ai_companion import generate_text
-from modules.internet_research import research_topic, get_latest_news, fact_check
+# Internet research removed
 from modules.file_management import open_file, create_file, delete_file, copy_file, move_file
 from modules.system_settings import adjust_volume, adjust_brightness, lock_screen, minimize_all_windows
 from modules.clipboard_manager import copy_to_clipboard, paste_from_clipboard
@@ -41,7 +41,6 @@ from modules.web_automation import open_url, search_google
 
 # ============== Configuration ==============
 
-SESSION_CONTEXT_FILE = "session_context.json"
 AI_PROFILE_FILE = "ai_profile.json"
 AI_MODEL = "gemma3:latest"
 
@@ -59,27 +58,86 @@ def load_ai_profile() -> Dict:
 
 AI_PROFILE = load_ai_profile()
 
-# Session context management
-context_history: List[tuple] = []
+# ============== Multi-Chat Session Management ==============
+import uuid
+from datetime import datetime
+
+# All chat sessions: {chat_id: {"messages": [], "title": "", "created_at": "", "updated_at": ""}}
+chat_sessions: Dict[str, Dict] = {}
+current_chat_id: Optional[str] = None
+
+def create_new_chat() -> str:
+    """Create a new chat session and return its ID"""
+    global current_chat_id, chat_sessions
+    chat_id = str(uuid.uuid4())[:8]
+    chat_sessions[chat_id] = {
+        "messages": [],
+        "title": "New Chat",
+        "created_at": datetime.now().isoformat(),
+        "updated_at": datetime.now().isoformat()
+    }
+    current_chat_id = chat_id
+    return chat_id
+
+def get_current_context() -> List:
+    """Get context for current chat"""
+    global current_chat_id, chat_sessions
+    if not current_chat_id or current_chat_id not in chat_sessions:
+        create_new_chat()
+    return chat_sessions[current_chat_id]["messages"]
+
+def add_to_context(role: str, message: str, task: str = None, steps: List = None):
+    """Add message to current chat context with optional task info"""
+    global current_chat_id, chat_sessions
+    if not current_chat_id or current_chat_id not in chat_sessions:
+        create_new_chat()
+    
+    # Store as dict with all info
+    msg_entry = {
+        "role": role,
+        "message": message,
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "task": task,
+        "steps": steps
+    }
+    
+    chat_sessions[current_chat_id]["messages"].append(msg_entry)
+    chat_sessions[current_chat_id]["updated_at"] = datetime.now().isoformat()
+    
+    # Update title from first user message
+    if role == "user" and chat_sessions[current_chat_id]["title"] == "New Chat":
+        chat_sessions[current_chat_id]["title"] = message[:30] + ("..." if len(message) > 30 else "")
+    
+    # Keep max 100 messages per chat (50 pairs)
+    if len(chat_sessions[current_chat_id]["messages"]) > 100:
+        chat_sessions[current_chat_id]["messages"] = chat_sessions[current_chat_id]["messages"][-100:]
+
+def switch_chat(chat_id: str) -> bool:
+    """Switch to a different chat"""
+    global current_chat_id
+    if chat_id in chat_sessions:
+        current_chat_id = chat_id
+        return True
+    return False
+
+def get_recent_chats() -> List[Dict]:
+    """Get list of recent chats (excluding current)"""
+    global current_chat_id, chat_sessions
+    chats = []
+    for chat_id, data in chat_sessions.items():
+        chats.append({
+            "id": chat_id,
+            "title": data["title"],
+            "created_at": data["created_at"],
+            "updated_at": data["updated_at"],
+            "message_count": len(data["messages"]),
+            "is_current": chat_id == current_chat_id
+        })
+    # Sort by updated_at, most recent first
+    return sorted(chats, key=lambda x: x["updated_at"], reverse=True)
 
 # Cached modules - loaded once at startup
 CACHED_MODULES: Dict = {}
-
-def load_context():
-    global context_history
-    if os.path.exists(SESSION_CONTEXT_FILE):
-        try:
-            with open(SESSION_CONTEXT_FILE, "r", encoding="utf-8") as f:
-                context_history = json.load(f)
-        except:
-            context_history = []
-
-def save_context():
-    try:
-        with open(SESSION_CONTEXT_FILE, "w", encoding="utf-8") as f:
-            json.dump(context_history, f, ensure_ascii=False, indent=2)
-    except:
-        pass
 
 def get_context_summary(context: List, max_items: int = 10) -> str:
     """Get a summarized context string for the AI prompt"""
@@ -110,13 +168,28 @@ def get_cached_modules() -> Dict:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load context and modules on startup"""
+    """Load modules on startup - context starts fresh each session"""
     global CACHED_MODULES
-    load_context()
     CACHED_MODULES = module_loader.load_modules()  # Cache at startup
     print(f"📦 Cached {len(CACHED_MODULES)} functions")
+    print(f"🆕 Fresh session started - no previous context loaded")
+    
+    # Start background file indexer
+    try:
+        from file_indexer import start_background_indexing
+        start_background_indexing()
+        print(f"🔍 Background file indexer started")
+    except Exception as e:
+        print(f"⚠️ File indexer not started: {e}")
+    
     yield
-    save_context()
+    
+    # Stop indexer on shutdown
+    try:
+        from file_indexer import stop_indexing
+        stop_indexing()
+    except:
+        pass
 
 
 # Initialize FastAPI
@@ -173,74 +246,12 @@ def is_identity_question(text: str) -> Optional[str]:
     
     return None
 
-def needs_internet_research(text: str) -> bool:
-    """
-    Determine if a question needs internet research.
-    Returns False for identity, general knowledge, and conversation.
-    Returns True for current events, facts that change, and specific lookups.
-    """
-    text_lower = text.lower().strip()
-    
-    # NEVER use internet for these patterns
-    no_internet_patterns = [
-        r"(who|what) are you",
-        r"(what's|whats|what is) your name",
-        r"how are you",
-        r"hello|hi |hey ",
-        r"thank(s| you)",
-        r"bye|goodbye|see you",
-        r"introduce yourself",
-        r"tell me about yourself",
-        r"what can you do",
-        r"help me",
-        r"good (morning|afternoon|evening|night)",
-        r"how('s| is) it going",
-        r"nice to meet you",
-        r"(set|change|adjust) (volume|brightness)",
-        r"(open|close|minimize|maximize)",
-        r"(create|delete|move|copy) (file|folder)",
-        r"(find|search|look for) (file|document)",
-        r"remind me",
-        r"set (alarm|timer|reminder)",
-    ]
-    
-    for pattern in no_internet_patterns:
-        if re.search(pattern, text_lower):
-            return False
-    
-    # USE internet for these patterns
-    internet_patterns = [
-        r"(latest|recent|current|today's|this week's) (news|update|development)",
-        r"what (is|are) the (latest|newest|current)",
-        r"(news|updates) (about|on|regarding)",
-        r"(stock|weather|price|score) (of|for|in)",
-        r"who (won|is winning|leads)",
-        r"when (is|was|will|did) .+ (happen|start|end|release)",
-        r"fact check",
-        r"is it true that",
-        r"research .+",
-        r"look up .+",
-        r"search (the web|online|internet) for",
-        r"what happened (today|yesterday|recently)",
-        r"(current|latest) (president|prime minister|ceo)",
-    ]
-    
-    for pattern in internet_patterns:
-        if re.search(pattern, text_lower):
-            return True
-    
-    # Default: don't use internet for simple questions
-    return False
 
 # ============== Streaming AI Generation ==============
 
 async def generate_ai_response_stream(message: str, context: List):
     """Generate AI response with streaming"""
-    
-    # Build the prompt with profile
     system_prompt = AI_PROFILE.get("system_prompt", "You are Murphix, a helpful AI assistant.")
-    
-    # Format context
     context_prompt = ""
     if context:
         context_to_send = context[-20:]
@@ -252,14 +263,8 @@ async def generate_ai_response_stream(message: str, context: List):
                 conversation.append(f"Murphix: {msg}")
         context_prompt = "\n".join(conversation)
     
-    full_prompt = f"""{system_prompt}
-
-{f"Previous conversation:{chr(10)}{context_prompt}" if context_prompt else ""}
-
-User: {message}
-Murphix:"""
-
-    # Stream response from Ollama
+    full_prompt = f"{system_prompt}\n\n{context_prompt}\n\nUser: {message}\nMurphix:"
+    
     try:
         for chunk in ollama.chat(
             model=AI_MODEL,
@@ -271,6 +276,7 @@ Murphix:"""
                 yield content
     except Exception as e:
         yield f"Error: {str(e)}"
+
 
 def generate_ai_response(message: str, context: List) -> str:
     """Generate AI response (synchronous - for use in execute_command)"""
@@ -304,33 +310,17 @@ Murphix:"""
 # ============== Main Command Execution ==============
 
 def execute_command(user_message: str, context: List) -> Dict[str, Any]:
-    """Main command execution - using stable non-streaming approach"""
+    """Main command execution with conversation context"""
     result_text = ""
     task_executed = False
     task_details = None
-    used_internet = False
     
     try:
         available_functions = get_cached_modules()
         
-        # Check for internet research first
-        if needs_internet_research(user_message):
-            print("🌐 Using internet research...")
-            try:
-                result_text = research_topic(user_message)
-                task_executed = True
-                used_internet = True
-            except Exception as e:
-                result_text = f"Internet research failed: {e}"
-            return {
-                "response": result_text,
-                "task_executed": task_executed,
-                "task_details": {"task": "Internet research"},
-                "used_internet": used_internet
-            }
-        
-        # Generate task steps (non-streaming for stability)
+        # Generate task steps
         print(f"\n🧠 Processing: {user_message}")
+        
         task_data = ai_interface.generate_task_steps(
             user_message,
             available_functions,
@@ -340,18 +330,18 @@ def execute_command(user_message: str, context: List) -> Dict[str, Any]:
         task_details = task_data
         
         if task_data:
-            # Check if AI returned a direct response (no second AI call needed!)
-            if "response" in task_data and task_data.get("response"):
-                print("💬 Direct response from AI (single call)")
+            # Check if AI returned a direct response (conversation)
+            if "response" in task_data and task_data.get("response") and not task_data.get("steps"):
+                print("💬 Direct response from AI")
                 result_text = task_data["response"]
+            
+            # Handle steps execution
             elif "steps" in task_data:
                 steps = task_data.get('steps', [])
                 
                 if not steps:
-                    # No steps, use response or generate fallback
                     result_text = task_data.get("response", "I'm not sure how to help with that.")
                 else:
-                    # Execute system tasks
                     print(f"🚀 Executing {len(steps)} task steps...")
                     results = []
                     for step in steps:
@@ -372,7 +362,6 @@ def execute_command(user_message: str, context: List) -> Dict[str, Any]:
                 result_text = task_data.get("response", "I processed your request.")
         else:
             result_text = "I couldn't process that request."
-
         
     except Exception as e:
         print(f"❌ Error: {e}")
@@ -381,8 +370,7 @@ def execute_command(user_message: str, context: List) -> Dict[str, Any]:
     return {
         "response": result_text,
         "task_executed": task_executed,
-        "task_details": task_details,
-        "used_internet": used_internet
+        "task_details": task_details
     }
 
 
@@ -405,17 +393,17 @@ async def get_profile():
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     """Send a message - uses smart routing for tasks vs chat"""
-    global context_history
-    
     try:
-        context_history.append(("user", request.message))
-        if len(context_history) > 70:
-            context_history = context_history[-70:]
+        # Add user message to current chat context
+        add_to_context("user", request.message)
+        context = get_current_context()
         
-        result = execute_command(request.message, context_history)
+        result = execute_command(request.message, context)
         
-        context_history.append(("ai", result["response"]))
-        save_context()
+        # Add AI response to current chat context with task info
+        task_name = result["task_details"].get("task") if result["task_details"] else None
+        task_steps = result["task_details"].get("steps") if result["task_details"] else None
+        add_to_context("ai", result["response"], task=task_name, steps=task_steps)
         
         return ChatResponse(
             response=result["response"],
@@ -429,157 +417,109 @@ async def chat(request: ChatRequest):
 
 @app.post("/api/chat/stream")
 async def chat_stream(request: ChatRequest):
-    """Direct Ollama streaming - same 1.2s latency as terminal test"""
-    global context_history
+    """Streaming chat - uses task parsing for commands"""
+    # Notify file indexer of user activity (pause indexing)
+    try:
+        from file_indexer import notify_user_activity
+        notify_user_activity()
+    except:
+        pass
     
-    context_history.append(("user", request.message))
-    if len(context_history) > 70:
-        context_history = context_history[-70:]
+    # Add user message to current chat context
+    add_to_context("user", request.message)
+    context = get_current_context()
     
-    async def direct_ollama_stream():
+    async def stream_response():
         full_response = ""
         task_executed = False
-        used_internet = False
         
         try:
             print(f"\n{'='*50}")
             print(f"📨 USER MESSAGE: {request.message}")
+            print(f"📋 CHAT ID: {current_chat_id}")
             print(f"{'='*50}")
             
-            # Check for internet research first
-            if needs_internet_research(request.message):
-                print("🌐 Internet research mode")
-                yield f"data: {json.dumps({'chunk': '🌐 Searching the web...'})}\n\n"
-                result = research_topic(request.message)
-                used_internet = True
-                for i in range(0, len(result), 10):
-                    chunk = result[i:i+10]
-                    full_response += chunk
-                    yield f"data: {json.dumps({'chunk': chunk})}\n\n"
-                    await asyncio.sleep(0.005)
-            else:
-                # Build prompt with context and profile
-                system_prompt = AI_PROFILE.get("system_prompt", "You are Murphix, a helpful AI assistant.")
-                context_str = get_context_summary(context_history, max_items=5)
-                
-                full_prompt = f"""{system_prompt}
-
-{f"Recent conversation:{chr(10)}{context_str}" if context_str else ""}
-
-User: {request.message}
-Murphix:"""
-                
-                print("⚡ Starting direct Ollama stream...")
-                import time
-                start_time = time.time()
-                first_token = False
-                
-                # DIRECT STREAMING FROM OLLAMA - Same speed as terminal test!
-                stream = ollama.chat(
-                    model=AI_MODEL,
-                    messages=[{"role": "user", "content": full_prompt}],
-                    stream=True
-                )
-                
-                for chunk in stream:
-                    content = chunk.get("message", {}).get("content", "")
-                    if content:
-                        if not first_token:
-                            latency = time.time() - start_time
-                            print(f"⚡ First token in {latency:.2f}s")
-                            first_token = True
-                        
-                        full_response += content
-                        yield f"data: {json.dumps({'chunk': content})}\n\n"
-                
-                # Check if response mentions actions - execute them after streaming
-                action_keywords = ['adjust_volume', 'adjust_brightness', 'minimize', 'create_file', 'lock']
-                if any(kw in request.message.lower() for kw in ['volume', 'brightness', 'minimize', 'lock', 'create file']):
-                    print("🔧 Checking for task execution...")
-                    available_functions = get_cached_modules()
-                    
-                    # Quick task execution
-                    msg_lower = request.message.lower()
-                    
-                    # Volume
-                    import re
-                    vol_match = re.search(r'volume\s*(?:to)?\s*(\d+)', msg_lower)
-                    if vol_match:
-                        vol = int(vol_match.group(1))
-                        try:
-                            adjust_volume(min(100, max(0, vol)))
-                            result_msg = f"\n\n✅ Volume set to {vol}%"
-                            full_response += result_msg
-                            yield f"data: {json.dumps({'chunk': result_msg})}\n\n"
-                            task_executed = True
-                        except Exception as e:
-                            print(f"❌ Volume error: {e}")
-                    
-                    # Brightness
-                    bright_match = re.search(r'brightness\s*(?:to)?\s*(\d+)', msg_lower)
-                    if bright_match:
-                        bright = int(bright_match.group(1))
-                        try:
-                            adjust_brightness(min(100, max(0, bright)))
-                            result_msg = f"\n\n✅ Brightness set to {bright}%"
-                            full_response += result_msg
-                            yield f"data: {json.dumps({'chunk': result_msg})}\n\n"
-                            task_executed = True
-                        except Exception as e:
-                            print(f"❌ Brightness error: {e}")
-                    
-                    # Minimize
-                    if 'minimize' in msg_lower:
-                        try:
-                            minimize_all_windows()
-                            result_msg = "\n\n✅ Windows minimized"
-                            full_response += result_msg
-                            yield f"data: {json.dumps({'chunk': result_msg})}\n\n"
-                            task_executed = True
-                        except Exception as e:
-                            print(f"❌ Minimize error: {e}")
-                    
-                    # Lock
-                    if 'lock' in msg_lower:
-                        try:
-                            lock_screen()
-                            result_msg = "\n\n✅ Screen locked"
-                            full_response += result_msg
-                            yield f"data: {json.dumps({'chunk': result_msg})}\n\n"
-                            task_executed = True
-                        except Exception as e:
-                            print(f"❌ Lock error: {e}")
+            import time
+            start_time = time.time()
             
-            # Save to context
-            context_history.append(("ai", full_response))
-            save_context()
+            # Use AI task parsing with current chat context
+            available_functions = get_cached_modules()
+            
+            task_data = ai_interface.generate_task_steps(
+                request.message,
+                available_functions,
+                context=context
+            )
+            
+            latency = time.time() - start_time
+            print(f"⚡ Task parsed in {latency:.2f}s")
+            
+            if task_data:
+                # Direct conversation response
+                if "response" in task_data and task_data.get("response") and not task_data.get("steps"):
+                    response = task_data["response"]
+                    # Stream response character by character for smooth UI
+                    for char in response:
+                        full_response += char
+                        yield f"data: {json.dumps({'chunk': char})}\n\n"
+                        await asyncio.sleep(0.01)
+                
+                # Execute steps
+                elif "steps" in task_data and task_data.get("steps"):
+                    steps = task_data["steps"]
+                    print(f"🚀 Executing {len(steps)} task steps...")
+                    
+                    for step in steps:
+                        func_name = step.get("function")
+                        inputs = step.get("input", {})
+                        
+                        if func_name in available_functions:
+                            try:
+                                func_ref = available_functions[func_name]
+                                result = func_ref(**inputs) if inputs else func_ref()
+                                result_msg = f"✅ {func_name}: {result if result else 'Done'}\n"
+                                full_response += result_msg
+                                yield f"data: {json.dumps({'chunk': result_msg})}\n\n"
+                                task_executed = True
+                            except Exception as e:
+                                err_msg = f"❌ {func_name}: {e}\n"
+                                full_response += err_msg
+                                yield f"data: {json.dumps({'chunk': err_msg})}\n\n"
+                        else:
+                            err_msg = f"⚠️ Unknown function: {func_name}\n"
+                            full_response += err_msg
+                            yield f"data: {json.dumps({'chunk': err_msg})}\n\n"
+                
+                else:
+                    response = task_data.get("response", "I processed your request.")
+                    for char in response:
+                        full_response += char
+                        yield f"data: {json.dumps({'chunk': char})}\n\n"
+                        await asyncio.sleep(0.01)
+            
+            else:
+                err_msg = "I couldn't process that request."
+                full_response = err_msg
+                yield f"data: {json.dumps({'chunk': err_msg})}\n\n"
+            
+            # Add AI response to current chat context
+            add_to_context("ai", full_response)
             
             print(f"✅ Response complete: {len(full_response)} chars")
-            yield f"data: {json.dumps({'done': True, 'task_executed': task_executed, 'used_internet': used_internet})}\n\n"
+            yield f"data: {json.dumps({'done': True, 'task_executed': task_executed, 'chat_id': current_chat_id})}\n\n"
             
         except Exception as e:
             print(f"❌ Stream error: {e}")
+            import traceback
+            traceback.print_exc()
             yield f"data: {json.dumps({'chunk': f'Error: {str(e)}'})}\n\n"
             yield f"data: {json.dumps({'done': True})}\n\n"
     
-    return StreamingResponse(direct_ollama_stream(), media_type="text/event-stream")
+    return StreamingResponse(stream_response(), media_type="text/event-stream")
 
 
-@app.post("/api/research")
+# Research endpoint removed (internet research disabled)
 
-async def research(query: str, type: str = "research"):
-    """Research a topic using internet"""
-    try:
-        if type == "news":
-            result = get_latest_news(query)
-        elif type == "fact_check":
-            result = fact_check(query)
-        else:
-            result = research_topic(query)
-        
-        return {"result": result, "success": True}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/files/search")
 async def file_search(query: str):
@@ -600,35 +540,139 @@ async def file_search(query: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+class SystemActionRequest(BaseModel):
+    action: str
+    value: Optional[int] = None
+
 @app.post("/api/system")
-async def system_action(action: str, value: Optional[int] = None):
+async def system_action(request: SystemActionRequest):
     """Perform system actions"""
     try:
-        if action == "volume" and value is not None:
-            adjust_volume(value)
-        elif action == "brightness" and value is not None:
-            adjust_brightness(value)
-        elif action == "lock":
+        if request.action == "volume" and request.value is not None:
+            adjust_volume(request.value)
+        elif request.action == "brightness" and request.value is not None:
+            adjust_brightness(request.value)
+        elif request.action == "lock":
             lock_screen()
-        elif action == "minimize":
+        elif request.action == "minimize":
             minimize_all_windows()
         else:
             raise HTTPException(status_code=400, detail="Invalid action")
         
-        return {"success": True}
+        return {"success": True, "value": request.value}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.get("/api/system/settings")
+async def get_system_settings():
+    """Get current volume and brightness values"""
+    try:
+        # Get current brightness
+        import screen_brightness_control as sbc
+        brightness_list = sbc.get_brightness()
+        current_brightness = brightness_list[0] if brightness_list else 50
+        
+        # Get current volume
+        try:
+            from ctypes import cast, POINTER
+            from comtypes import CLSCTX_ALL
+            from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+            devices = AudioUtilities.GetSpeakers()
+            interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+            volume_interface = cast(interface, POINTER(IAudioEndpointVolume))
+            current_volume = int(volume_interface.GetMasterVolumeLevelScalar() * 100)
+        except:
+            current_volume = 50  # Default if can't get volume
+        
+        return {
+            "volume": current_volume,
+            "brightness": current_brightness
+        }
+    except Exception as e:
+        return {"volume": 50, "brightness": 50, "error": str(e)}
+
+@app.get("/api/indexer/status")
+async def get_indexer_status():
+    """Get file indexer status"""
+    try:
+        from file_indexer import get_index_stats
+        return get_index_stats()
+    except Exception as e:
+        return {"error": str(e), "is_running": False}
+
+@app.post("/api/indexer/stop")
+async def stop_indexer():
+    """Stop the file indexer"""
+    try:
+        from file_indexer import stop_indexing
+        stop_indexing()
+        return {"success": True, "message": "Indexer stopped"}
+    except Exception as e:
+        return {"error": str(e)}
+
+# ============== Chat Session Management Endpoints ==============
+
+@app.get("/api/chats")
+async def list_chats():
+    """Get list of all chats (recent chats)"""
+    return {"chats": get_recent_chats(), "current_chat_id": current_chat_id}
+
+@app.post("/api/chat/new")
+async def new_chat_endpoint():
+    """Start a new chat - creates new session, keeps old chats in history"""
+    chat_id = create_new_chat()
+    return {
+        "success": True, 
+        "chat_id": chat_id,
+        "message": "New chat created"
+    }
+
+@app.post("/api/chat/switch/{chat_id}")
+async def switch_chat_endpoint(chat_id: str):
+    """Switch to a different chat"""
+    if switch_chat(chat_id):
+        return {
+            "success": True, 
+            "chat_id": chat_id,
+            "messages": chat_sessions[chat_id]["messages"],
+            "title": chat_sessions[chat_id]["title"]
+        }
+    raise HTTPException(status_code=404, detail="Chat not found")
+
+@app.get("/api/chat/{chat_id}")
+async def get_chat(chat_id: str):
+    """Get a specific chat's messages"""
+    if chat_id in chat_sessions:
+        return {
+            "chat_id": chat_id,
+            "messages": chat_sessions[chat_id]["messages"],
+            "title": chat_sessions[chat_id]["title"],
+            "created_at": chat_sessions[chat_id]["created_at"],
+            "is_current": chat_id == current_chat_id
+        }
+    raise HTTPException(status_code=404, detail="Chat not found")
+
+@app.delete("/api/chat/{chat_id}")
+async def delete_chat(chat_id: str):
+    """Delete a specific chat"""
+    global current_chat_id
+    if chat_id in chat_sessions:
+        del chat_sessions[chat_id]
+        # If deleted current chat, create a new one
+        if chat_id == current_chat_id:
+            create_new_chat()
+        return {"success": True, "message": "Chat deleted"}
+    raise HTTPException(status_code=404, detail="Chat not found")
+
 @app.get("/api/context")
 async def get_context():
-    return {"context": context_history[-20:]}
-
-@app.delete("/api/context")
-async def clear_context():
-    global context_history
-    context_history = []
-    save_context()
-    return {"success": True}
+    """Get current chat context"""
+    context = get_current_context()
+    return {
+        "context": context[-20:], 
+        "total_messages": len(context),
+        "chat_id": current_chat_id
+    }
 
 # ============== WebSocket for real-time streaming ==============
 

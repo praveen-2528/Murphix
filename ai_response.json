@@ -1,5 +1,12 @@
 {
-    "task": "conversation",
-    "response": "Hello there! I\u2019m Murphix, a friendly AI desktop assistant created by Allynt by Praveen! \ud83d\ude0a",
-    "steps": []
+    "task": "respond to user query",
+    "steps": [
+        {
+            "step": 1,
+            "function": "generate_text",
+            "input": {
+                "query": "what did you do now?"
+            }
+        }
+    ]
 }

@@ -190,9 +190,8 @@ export function SettingsView() {
                 </h2>
                 <div className="glass-card p-4">
                     <div className="text-center">
-                        <h3 className="text-xl font-bold text-[var(--accent)] mb-1">Murphix</h3>
-                        <p className="text-[var(--text-secondary)] text-sm">Version 2.0.0 (Tauri)</p>
-                        <p className="text-[var(--text-secondary)] text-sm mt-2">
+                        <p className="text-[var(--accent)] font-medium mb-1">Version 2.0.0</p>
+                        <p className="text-[var(--text-secondary)] text-sm">
                             AI-powered desktop assistant with internet research,
                             file management, and system automation.
                         </p>

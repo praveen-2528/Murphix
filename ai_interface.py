@@ -1,6 +1,7 @@
 import json
 import re
 import subprocess
+from datetime import datetime
 
 FUNCTIONS_JSON = "functions.json"
 AI_RESPONSE_FILE = "ai_response.json"
@@ -116,18 +117,39 @@ def clean_ai_response(response_text):
 
 
 def generate_task_steps(command, available_functions, context=None):
+    """Generate task steps from user command with conversation context"""
+    
     context_prompt = ""
     if context:
-        # Use up to 10 previous pairs for speed
-        context_to_send = context[-20:]
-        conversation = []
-        for role, msg in context_to_send:
-            short_msg = msg[:100] + "..." if len(msg) > 100 else msg
-            if role == "user":
-                conversation.append(f"User: {short_msg}")
-            elif role == "ai":
-                conversation.append(f"AI: {short_msg}")
-        context_prompt = "\n**Recent conversation:**\n" + "\n".join(conversation) + "\n"
+        # Use up to 50 previous messages for context
+        context_to_send = context[-50:]
+        conversation_json = []
+        
+        for i, entry in enumerate(context_to_send):
+            # Handle both old tuple format and new dict format
+            if isinstance(entry, dict):
+                msg_obj = {
+                    "index": i + 1,
+                    "role": entry.get("role", "unknown"),
+                    "message": entry.get("message", ""),
+                    "timestamp": entry.get("timestamp", ""),
+                    "task": entry.get("task"),
+                    "steps": entry.get("steps")
+                }
+            else:
+                # Old tuple format (role, message)
+                role, msg = entry
+                msg_obj = {
+                    "index": i + 1,
+                    "role": role,
+                    "message": msg,
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "task": None,
+                    "steps": None
+                }
+            conversation_json.append(msg_obj)
+        
+        context_prompt = "\n**CONVERSATION HISTORY (JSON format - 50 messages with tasks):**\n```json\n" + json.dumps(conversation_json, indent=2) + "\n```\n"
 
     # Load full function definitions from functions.json
     function_defs = load_function_descriptions()
@@ -138,71 +160,87 @@ def generate_task_steps(command, available_functions, context=None):
 
 {context_prompt}
 
+
 **User Input:** {command}
 
 **Available Functions with Parameters:**
 {func_list}
 
-**IMPORTANT: Return ONLY valid JSON in this exact format:**
+**IMPORTANT: Return ONLY valid JSON in one of these formats:**
 
+ **Instructions:**
+    - Identify if the input is a **general AI question**, **internet research request**, or an **automation task**.
+    - If it's an **AI question** that requires current information or research, use internet research functions:
+      * Use `"research_topic"` for comprehensive research on any topic
+      * Use `"get_latest_news"` for current news about a topic
+      * Use `"fact_check"` for verifying claims or statements
+      * Use `"search_web"` for general web searches
+    - If it's a **simple AI question** that doesn't need current info, use `"generate_text"` with `"query"` as the user input.
+    - If it's an **actionable task**, break it into **step-by-step function calls**.
+    - **PRIORITIZE internet research functions when users ask about current events, facts, or information that might change over time.**
+    - Ensure **all required parameters** are included properly.
+    - **Return ONLY JSON.** Do not add explanations, formatting, or extra text.
+    - **Strictly use only available functions. Here are some examples for your reference.**
+    - **If using `generate_text`, always preserve the user's intent and meaning in the `query`.**
+    - **Strictly use the function names and parameters as provided.**
+    -- **DO NOT use any other functions or methods.**
+    - **DO NOT add any additional text or explanations.**
+    - **IMPORTANT: Use information from the conversation history above to answer follow-up questions and maintain context.**
 
-For QUESTIONS/CONVERSATION (no action needed):
-{{
-    "task": "conversation",
-    "response": "Your helpful answer here. Be friendly and concise.",
-    "steps": []
-}}
+    **Example Correct JSON Output:**
+    {{
+        "task": "Set volume to 50% and adjust brightness to 75%.",
+        "steps": [
+            {{"step": 1, "function": "adjust_volume", "input": {{"volume_percentage": 50}} }},
+            {{"step": 2, "function": "adjust_brightness", "input": {{"brightness_percentage": 75}} }}
+        ]
+    }}
 
-For SYSTEM ACTIONS (like volume, brightness, files):
-{{
-    "task": "description of action",
-    "steps": [{{"step": 1, "function": "function_name", "input": {{"param": "value"}}}}]
-}}
+    **Example for AI Companion Query:**
+    {{
+        "task": "Explain quantum computing in simple terms.",
+        "steps": [
+            {{"step": 1, "function": "generate_text", "input": {{"query": "Explain quantum computing in simple terms."}} }}
+        ]
+    }}
 
-**Examples:**
+    **Example for Internet Research Query:**
+    {{
+        "task": "What are the latest developments in AI technology?",
+        "steps": [
+            {{"step": 1, "function": "research_topic", "input": {{"query": "latest developments in AI technology 2024"}} }}
+        ]
+    }}
 
-User: "Who are you?"
-{{
-    "task": "conversation",
-    "response": "Hey! I'm Murphix, your AI desktop assistant from Murphix Labs. I can help with file management, system controls, and answering questions!",
-    "steps": []
-}}
+    **Example for News Query:**
+    {{
+        "task": "Get the latest news about space exploration.",
+        "steps": [
+            {{"step": 1, "function": "get_latest_news", "input": {{"topic": "space exploration"}} }}
+        ]
+    }}
 
-User: "Set volume to 50%"
-{{
-    "task": "adjust volume",
-    "steps": [{{"step": 1, "function": "adjust_volume", "input": {{"volume_percentage": 50}}}}]
-}}
+    **Example for Fact Checking:**
+    {{
+        "task": "Fact check the claim that AI will replace all jobs by 2030.",
+        "steps": [
+            {{"step": 1, "function": "fact_check", "input": {{"claim": "AI will replace all jobs by 2030"}} }}
+        ]
+    }}
 
-User: "Set volume to 50 and brightness to 100"
-{{
-    "task": "adjust volume and brightness",
-    "steps": [
-        {{"step": 1, "function": "adjust_volume", "input": {{"volume_percentage": 50}}}},
-        {{"step": 2, "function": "adjust_brightness", "input": {{"brightness_percentage": 100}}}}
-    ]
-}}
+    **Example for Hybrid Tasks:**
+    {{
+        "task": "Research current AI trends and save the findings in a text file.",
+        "steps": [
+            {{"step": 1, "function": "research_topic", "input": {{"query": "current AI trends and developments"}} }},
+            {{"step": 2, "function": "copy_to_clipboard"}},
+            {{"step": 3, "function": "create_file", "input": {{"filename": "ai_trends_research.txt"}} }},
+            {{"step": 4, "function": "paste_from_clipboard"}}
+        ]   
+    }}
 
-User: "minimize all windows and lock"
-{{
-    "task": "minimize and lock",
-    "steps": [
-        {{"step": 1, "function": "minimize_all_windows", "input": {{}}}},
-        {{"step": 2, "function": "lock_screen", "input": {{}}}}
-    ]
-}}
-
-User: "What is Python?"
-{{
-    "task": "conversation",
-    "response": "Python is a popular programming language known for its simple syntax and versatility. It's used for web development, AI, data science, and automation!",
-    "steps": []
-}}
-
-**IMPORTANT: If user asks for MULTIPLE actions (using 'and'), include ALL actions in steps array.**
-**Return ONLY the JSON, no other text.**
-"""
-
+    **Generate according to user tasks.**
+    """ 
 
 
 
