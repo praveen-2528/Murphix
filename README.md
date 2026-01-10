@@ -14,9 +14,9 @@
 
 ## The Vision
 
-Remember JARVIS from Iron Man? That seamless, intelligent assistant that understood context, executed commands flawlessly, and felt like a true companion rather than just software?
+Imagine an AI assistant that truly understands you — one that executes commands flawlessly, feels like a real companion, and most importantly: **runs entirely on your machine.**
 
-**Murphix** is built on that dream — but with a crucial difference: **it runs entirely on your machine.**
+**Murphix** makes that a reality.
 
 No cloud. No servers. No data leaving your computer. **Your assistant. Your privacy. Your control.**
 
