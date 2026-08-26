@@ -1,11 +1,23 @@
 import json
+import os
 import re
 import subprocess
+from string import Template
 from datetime import datetime
+
+# Force IPv4 loopback for the Ollama client connection.
+# NOTE: A global OLLAMA_HOST=0.0.0.0 (used for LAN serving) makes the
+# Python client try to CONNECT to 0.0.0.0, which fails on Windows,
+# so we override it unconditionally before importing ollama.
+os.environ["OLLAMA_HOST"] = "http://127.0.0.1:11434"
+
+import ollama  # For direct streaming
+
+import ollama  # For direct streaming
 
 FUNCTIONS_JSON = "functions.json"
 AI_RESPONSE_FILE = "ai_response.json"
-OLLAMA_MODEL = "gemma3:latest"  # Using installed Phi-3 model
+OLLAMA_MODEL = "gemma3:latest"  # Using installed Gemma 3 model
 
 def load_function_descriptions():
     with open(FUNCTIONS_JSON, "r") as file:
@@ -17,8 +29,6 @@ def load_function_descriptions():
         for module in data.values()
         for func_name, details in module.items()
     }
-
-import ollama  # For direct streaming
 
 def call_ai_model(prompt):
     """
@@ -102,18 +112,90 @@ def extract_steps_incrementally(accumulated_text):
 
 
 
+def _repair_json_fragment(frag: str):
+    """Repair common LLM JSON mistakes: unclosed braces/brackets, trailing
+    commas, and MISMATCHED closers (e.g. ']' used to close an '{' object)."""
+    result = []
+    stack = []
+    in_string = False
+    escape = False
+    for ch in frag:
+        if escape:
+            result.append(ch)
+            escape = False
+            continue
+        if ch == "\\" and in_string:
+            result.append(ch)
+            escape = True
+            continue
+        if ch == '"':
+            in_string = not in_string
+            result.append(ch)
+            continue
+        if in_string:
+            result.append(ch)
+            continue
+        if ch in "{[":
+            stack.append(ch)
+            result.append(ch)
+        elif ch in "}]":
+            expected = "{" if ch == "}" else "["
+            if stack and stack[-1] == expected:
+                stack.pop()
+                result.append(ch)
+            else:
+                # Mismatched closer - drop it and keep the correct stack
+                continue
+        else:
+            result.append(ch)
+    repaired = "".join(result)
+    if in_string:
+        repaired += '"'
+    # Kill trailing commas before ANY closer, anywhere: [1, 2,] / {"a": 1,}
+    repaired = re.sub(r",\s*([}\]])", r"\1", repaired)
+    while stack:
+        repaired = repaired.rstrip().rstrip(",")
+        repaired += "}" if stack.pop() == "{" else "]"
+    return repaired
+
+
 def clean_ai_response(response_text):
     """
     Cleans raw AI response by removing backticks, `json`, and ensuring valid JSON.
+    Includes auto-repair for unclosed braces and trailing commas.
     """
+    if not isinstance(response_text, str) or not response_text.strip():
+        print("❌ AI returned no valid text (None/empty).")
+        return None
+
     # Remove markdown-style JSON formatting (`json ... `)
     response_text = re.sub(r"```json|```", "", response_text).strip()
 
+    # Try parsing as-is first
     try:
         return json.loads(response_text)
-    except json.JSONDecodeError as e:
-        print(f"❌ AI response was not valid JSON. Retrying...\nError: {e}")
-        return None
+    except json.JSONDecodeError:
+        pass
+
+    # Model may wrap JSON in prose - extract from first '{' to last '}'
+    start, end = response_text.find("{"), response_text.rfind("}")
+    if start != -1 and end > start:
+        fragment = response_text[start:end + 1]
+        try:
+            return json.loads(fragment)
+        except json.JSONDecodeError:
+            pass
+        # Auto-repair: unclosed braces, trailing commas, unterminated strings
+        try:
+            repaired = _repair_json_fragment(fragment)
+            obj = json.loads(repaired)
+            print("🔧 Repaired malformed AI JSON automatically.")
+            return obj
+        except (json.JSONDecodeError, Exception) as e:
+            print(f"❌ Repair attempt failed: {e}")
+
+    print("❌ AI response was not valid JSON.")
+    return None
 
 
 def generate_task_steps(command, available_functions, context=None):
@@ -121,32 +203,43 @@ def generate_task_steps(command, available_functions, context=None):
     
     context_prompt = ""
     if context:
-        # Use up to 50 previous messages for context
-        context_to_send = context[-50:]
+        # Small local models anchor badly on long, action-heavy histories.
+        # Keep it short and compress completed task results to one-liners.
+        context_to_send = context[-12:]
         conversation_json = []
         
         for i, entry in enumerate(context_to_send):
             # Handle both old tuple format and new dict format
             if isinstance(entry, dict):
-                msg_obj = {
-                    "index": i + 1,
-                    "role": entry.get("role", "unknown"),
-                    "message": entry.get("message", ""),
-                    "timestamp": entry.get("timestamp", ""),
-                    "task": entry.get("task"),
-                    "steps": entry.get("steps")
-                }
+                role = entry.get("role", "unknown")
+                message = entry.get("message", "")
+                timestamp = entry.get("timestamp", "")
+                task = entry.get("task")
+                steps = entry.get("steps")
             else:
                 # Old tuple format (role, message)
-                role, msg = entry
-                msg_obj = {
-                    "index": i + 1,
-                    "role": role,
-                    "message": msg,
-                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "task": None,
-                    "steps": None
-                }
+                role, message = entry
+                timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                task = None
+                steps = None
+
+            # Collapse long candidate lists - they anchor the model onto OLD
+            # search terms (e.g. re-searching "vocabulary words" when the user
+            # just asked for "polity notes").
+            if role == "ai" and isinstance(message, str) and (
+                "Which one should I open" in message
+                or ("Found " in message and "files matching" in message)
+            ):
+                message = "[Showed numbered file options to the user; user picked one]"
+
+            msg_obj = {
+                "index": i + 1,
+                "role": role,
+                "message": message,
+                "timestamp": timestamp,
+                "task": task,
+                "steps": steps
+            }
             conversation_json.append(msg_obj)
         
         context_prompt = "\n**CONVERSATION HISTORY (JSON format - 50 messages with tasks):**\n```json\n" + json.dumps(conversation_json, indent=2) + "\n```\n"
@@ -155,92 +248,16 @@ def generate_task_steps(command, available_functions, context=None):
     function_defs = load_function_descriptions()
     # Format functions with parameters for clarity
     func_list = "\n".join([f"- {name}({', '.join(params)})" for name, params in function_defs.items()])
+
+    # Read prompt template from file
+    with open("prompt_template.txt", "r", encoding="utf-8") as f:
+        prompt_template = Template(f.read())
     
-    prompt = f"""You are Murphix, an AI assistant from Murphix Labs. Parse the user input and respond.
-
-{context_prompt}
-
-
-**User Input:** {command}
-
-**Available Functions with Parameters:**
-{func_list}
-
-**IMPORTANT: Return ONLY valid JSON in one of these formats:**
-
- **Instructions:**
-    - Identify if the input is a **general AI question**, **internet research request**, or an **automation task**.
-    - If it's an **AI question** that requires current information or research, use internet research functions:
-      * Use `"research_topic"` for comprehensive research on any topic
-      * Use `"get_latest_news"` for current news about a topic
-      * Use `"fact_check"` for verifying claims or statements
-      * Use `"search_web"` for general web searches
-    - If it's a **simple AI question** that doesn't need current info, use `"generate_text"` with `"query"` as the user input.
-    - If it's an **actionable task**, break it into **step-by-step function calls**.
-    - **PRIORITIZE internet research functions when users ask about current events, facts, or information that might change over time.**
-    - Ensure **all required parameters** are included properly.
-    - **Return ONLY JSON.** Do not add explanations, formatting, or extra text.
-    - **Strictly use only available functions. Here are some examples for your reference.**
-    - **If using `generate_text`, always preserve the user's intent and meaning in the `query`.**
-    - **Strictly use the function names and parameters as provided.**
-    -- **DO NOT use any other functions or methods.**
-    - **DO NOT add any additional text or explanations.**
-    - **IMPORTANT: Use information from the conversation history above to answer follow-up questions and maintain context.**
-
-    **Example Correct JSON Output:**
-    {{
-        "task": "Set volume to 50% and adjust brightness to 75%.",
-        "steps": [
-            {{"step": 1, "function": "adjust_volume", "input": {{"volume_percentage": 50}} }},
-            {{"step": 2, "function": "adjust_brightness", "input": {{"brightness_percentage": 75}} }}
-        ]
-    }}
-
-    **Example for AI Companion Query:**
-    {{
-        "task": "Explain quantum computing in simple terms.",
-        "steps": [
-            {{"step": 1, "function": "generate_text", "input": {{"query": "Explain quantum computing in simple terms."}} }}
-        ]
-    }}
-
-    **Example for Internet Research Query:**
-    {{
-        "task": "What are the latest developments in AI technology?",
-        "steps": [
-            {{"step": 1, "function": "research_topic", "input": {{"query": "latest developments in AI technology 2024"}} }}
-        ]
-    }}
-
-    **Example for News Query:**
-    {{
-        "task": "Get the latest news about space exploration.",
-        "steps": [
-            {{"step": 1, "function": "get_latest_news", "input": {{"topic": "space exploration"}} }}
-        ]
-    }}
-
-    **Example for Fact Checking:**
-    {{
-        "task": "Fact check the claim that AI will replace all jobs by 2030.",
-        "steps": [
-            {{"step": 1, "function": "fact_check", "input": {{"claim": "AI will replace all jobs by 2030"}} }}
-        ]
-    }}
-
-    **Example for Hybrid Tasks:**
-    {{
-        "task": "Research current AI trends and save the findings in a text file.",
-        "steps": [
-            {{"step": 1, "function": "research_topic", "input": {{"query": "current AI trends and developments"}} }},
-            {{"step": 2, "function": "copy_to_clipboard"}},
-            {{"step": 3, "function": "create_file", "input": {{"filename": "ai_trends_research.txt"}} }},
-            {{"step": 4, "function": "paste_from_clipboard"}}
-        ]   
-    }}
-
-    **Generate according to user tasks.**
-    """ 
+    prompt = prompt_template.substitute(
+        context_prompt=context_prompt,
+        command=command,
+        func_list=func_list,
+    )
 
 
 
@@ -256,11 +273,33 @@ def generate_task_steps(command, available_functions, context=None):
     # 🔹 Clean and parse AI response
     task_data = clean_ai_response(ai_response)
 
-    # 🔹 Retry if JSON is invalid
-    while task_data is None:
-        print("🔄 Retrying AI request...")
+    # 🔹 Retry if JSON is invalid (max 3 attempts to avoid infinite loop)
+    max_retries = 3
+    for attempt in range(max_retries):
+        if task_data is not None:
+            break
+        print(f"🔄 Retrying AI request... (attempt {attempt + 1}/{max_retries})")
         ai_response = call_ai_model(prompt)
         task_data = clean_ai_response(ai_response)
+
+    # 🔹 Fallback if AI never returned valid JSON
+    if task_data is None:
+        print("❌ Failed to get valid JSON after retries. Using fallback response.")
+        return {
+            "task": command,
+            "response": "I couldn't parse a structured plan for that. Could you rephrase your request?",
+            "steps": []
+        }
+
+    # 🔹 Defensive: some models wrap the plan in a JSON array - unwrap it
+    if isinstance(task_data, list):
+        task_data = next((item for item in task_data if isinstance(item, dict)), None)
+        if task_data is None:
+            return {
+                "task": command,
+                "response": "I couldn't structure a plan for that. Could you rephrase?",
+                "steps": []
+            }
 
     # Save response for debugging
     with open(AI_RESPONSE_FILE, "w") as file:

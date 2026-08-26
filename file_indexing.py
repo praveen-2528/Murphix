@@ -12,7 +12,7 @@ from PIL import Image
 import subprocess
 from tqdm import tqdm
 import hashlib
-from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt6.QtCore import QThread, pyqtSignal
 from ai_interface import clean_ai_response
 
 # Settings

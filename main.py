@@ -840,7 +840,7 @@ class AIAssistantUI(QWidget):
         ]
 
         self.button_sound = QSoundEffect()
-        self.button_sound.setSource(QUrl.fromLocalFile("sounds/button_click.wav"))
+        self.button_sound.setSource(QUrl.fromLocalFile("click.wav"))
         self.button_sound.setVolume(0.5)
 
         self.file_indexer = None
@@ -1153,19 +1153,43 @@ class AIAssistantUI(QWidget):
                             from modules.file_management import open_file
                             open_file(dlg.selected_path)
                     return  # Only handle one file search per task
-            # Auto-detect factual/information query and route to internet if needed
-            def looks_like_factual_question(text: str) -> bool:
+            # Auto-detect queries that genuinely need LIVE internet info.
+            # Personal, conversational, and context-based questions must stay offline.
+            def needs_internet_research(text: str) -> bool:
                 if not text:
                     return False
                 lowered = text.strip().lower()
-                starters = ("what", "who", "when", "where", "why", "how", "which", "is ", "are ", "does ", "do ")
-                return lowered.endswith('?') or lowered.startswith(starters)
+
+                # Never research personal or conversational messages
+                conversational = (
+                    "how are you", "who are you", "what's up", "whats up",
+                    "wanna know", "want to know", "do you know me",
+                    "know my name", "tell me about yourself", "remember me",
+                    "good morning", "good afternoon", "good evening",
+                    "thank you", "thanks", "nice to meet you", "love you"
+                )
+                if any(p in lowered for p in conversational):
+                    return False
+                personal_markers = ("my name", "my ", "me ", "myself", "our ",
+                                    "your ", "you ", " u ", "ur ")
+                if any(m in lowered for m in personal_markers):
+                    return False
+
+                # Require an explicit current/live-data signal
+                current_info_signals = (
+                    "latest", "news", "today", "tonight", "current", "right now",
+                    "weather", "temperature outside", "forecast", "price of",
+                    "stock", "score", "who won", "release date", "upcoming",
+                    "trending", "search for", "search about", "look up",
+                    "research", "fact check", "2024", "2025", "2026"
+                )
+                return any(s in lowered for s in current_info_signals)
 
             internet_funcs = {"research_topic", "search_web", "get_latest_news", "fact_check"}
             step_funcs = {s.get('function') for s in steps}
             should_internet = False
-            if looks_like_factual_question(original_command or "") and not (step_funcs & internet_funcs):
-                # If AI only chose generate_text for a likely factual question, use internet research instead
+            if needs_internet_research(original_command or "") and not (step_funcs & internet_funcs):
+                # If AI only chose generate_text for a clearly live-data question, use internet research instead
                 if step_funcs == {"generate_text"} or not step_funcs:
                     should_internet = True
 

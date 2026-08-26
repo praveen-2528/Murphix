@@ -30,3 +30,8 @@ file_indexing_progress.json
 file_summary.json
 ai_response.json
 last_created_file.txt
+
+# Private user data - never publish
+chat_sessions.json
+session_context.json
+murphix_data/

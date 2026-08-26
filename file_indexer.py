@@ -1,62 +1,151 @@
 """
-Murphix File Indexer
-====================
-Background file indexing service that scans files and generates AI summaries + tags.
-Runs silently when the system is idle and user is not actively using the AI.
+Murphix File Indexer v2
+=======================
+Fast, focused background indexer for user documents.
 
-Storage: JSON file (file_index.json)
-AI Model: gemma3:latest (via Ollama)
-Max file size: 10MB
+Design goals:
+- Index ONLY documents users actually search for:
+  PDF, Word, Excel, PowerPoint, plain text/markdown, CSV, RTF, OpenDocument
+- Never descend into system / junk folders (huge skip list + pattern rules)
+- Be FAST: heuristic summaries by default (no per-file AI calls);
+  AI enrichment is opt-in via MURPHIX_AI_SUMMARIES=1
+- One unified, ranked search across filename, path, tags, summary and content
+
+Storage: file_index.json (single source of truth for all Murphix components)
 """
 
 import os
+import re
 import json
 import time
-import threading
 import hashlib
-import subprocess
-from datetime import datetime
+import threading
+from datetime import datetime, timedelta
 from pathlib import Path
 
+# ============================================================
 # Configuration
+# ============================================================
+
 INDEX_FILE = "file_index.json"
-MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
-OLLAMA_MODEL = "gemma3:latest"
-IDLE_CHECK_INTERVAL = 30  # seconds
-MIN_IDLE_TIME = 60  # seconds before starting indexing
-INDEX_DELAY_SECONDS = 20  # 3 files per minute = 20 seconds between each
+MAX_FILE_SIZE = 30 * 1024 * 1024          # 30MB hard cap
+CONTENT_SAMPLE_CHARS = 1500               # stored per file for deep search
+TEXT_READ_CAP = 20000                     # chars read from any document
 
-# File types to index
-INDEXABLE_EXTENSIONS = {
-    '.txt', '.pdf', '.docx', '.doc', '.xlsx', '.xls', '.pptx', '.ppt',
-    '.html', '.htm', '.md', '.json', '.csv', '.xml', '.rtf',
-    '.py', '.js', '.ts', '.java', '.cpp', '.c', '.h', '.css',
-    '.log', '.ini', '.cfg', '.yaml', '.yml'
+# Only real user documents - no code, no images, no config noise
+DOC_EXTENSIONS = {
+    # Documents
+    ".pdf", ".docx", ".doc", ".txt", ".md", ".rtf", ".odt",
+    # Spreadsheets
+    ".xlsx", ".xls", ".csv", ".ods",
+    # Presentations
+    ".pptx", ".ppt", ".odp",
 }
 
-# Directories to skip
+# Friendly filter aliases for search (UI chips / natural queries)
+TYPE_ALIASES = {
+    "pdf": {".pdf"},
+    "word": {".docx", ".doc", ".odt", ".rtf"},
+    "document": {".docx", ".doc", ".odt", ".rtf"},
+    "excel": {".xlsx", ".xls", ".csv", ".ods"},
+    "sheet": {".xlsx", ".xls", ".csv", ".ods"},
+    "spreadsheet": {".xlsx", ".xls", ".csv", ".ods"},
+    "slide": {".pptx", ".ppt", ".odp"},
+    "slides": {".pptx", ".ppt", ".odp"},
+    "presentation": {".pptx", ".ppt", ".odp"},
+    "text": {".txt", ".md"},
+    "note": {".txt", ".md"},
+}
+
+# Directories never indexed (exact folder-name match, case-insensitive)
 SKIP_DIRS = {
-    'node_modules', '.git', '__pycache__', 'venv', '.venv', 'env',
-    'AppData', 'ProgramData', 'Windows', 'Program Files', 'Program Files (x86)',
-    '$Recycle.Bin', 'System Volume Information', '.cache', 'cache',
-    'temp', 'tmp', 'Temp', 'Tmp'
+    # Windows internals
+    "windows", "program files", "program files (x86)", "programdata",
+    "$recycle.bin", "system volume information", "appdata",
+    "perflogs", "recovery", "drivers", "dell", "hp",
+    # Dev / build noise
+    "node_modules", "__pycache__", ".git", ".svn", ".hg",
+    "venv", ".venv", "env", ".env", "site-packages", "dist-packages",
+    ".gradle", ".m2", ".cargo", ".rustup", ".nuget", ".vscode", ".idea",
+    ".qodo", ".next", ".nuxt", "build", "dist", "out", "obj", "bin",
+    # Caches & temp
+    "cache", "caches", ".cache", "temp", "tmp", ".tmp", "cookies",
+    # Browser profiles (gigabytes of noise inside AppData anyway)
+    "chrome", "edge", "firefox", "opera", "brave-browser", "chromium",
+    # Apps that drown the index
+    "steam", "epic games", "origin", "ubisoft", "riot games",
+    "discord", "spotify", "docker", "wsl", "packages",
+    # Cloud sync internals
+    "onedrivetemp", "dropbox.cache",
 }
 
-# Priority directories (indexed first)
+# Folder-name substrings that mark a directory as off-limits
+SKIP_DIR_PATTERNS = (
+    "cache", "cookie", "temp", "trash", "backup",
+)
+
+# Where real documents live - scanned first, always
+def _home():
+    return os.path.expanduser("~")
+
 PRIORITY_DIRS = [
-    os.path.expanduser("~/Desktop"),
-    # Disabled during development:
-    # os.path.expanduser("~/Documents"),
-    # os.path.expanduser("~/Downloads"),
+    p for p in [
+        os.path.join(_home(), "Desktop"),
+        os.path.join(_home(), "Documents"),
+        os.path.join(_home(), "Downloads"),
+        os.path.join(_home(), "OneDrive", "Desktop"),
+        os.path.join(_home(), "OneDrive", "Documents"),
+        os.path.join(_home(), "OneDrive", "Documents"),
+    ] if os.path.isdir(p)
 ]
 
-# Development mode - skip full drive scan
-DEV_MODE = True  # Set to False to enable full system scan
+# Extra roots worth scanning once (music/pictures excluded on purpose)
+SECONDARY_DIRS = [
+    p for p in [
+        _home(),
+    ] if os.path.isdir(p)
+]
 
+# Scan entire drives only when explicitly asked
+SCAN_ALL_DRIVES = os.environ.get("MURPHIX_SCAN_ALL", "0") == "1"
+
+# AI summaries are opt-in - heuristic summaries make indexing ~1000x faster
+ENABLE_AI_SUMMARIES = os.environ.get("MURPHIX_AI_SUMMARIES", "0") == "1"
+OLLAMA_MODEL = "gemma3:latest"
+
+INTER_FILE_DELAY = 0.02                   # gentle pace, no more 20s sleeps
+SCAN_INTERVAL_SECONDS = 300               # rescan every 5 minutes
+IDLE_CHECK_INTERVAL = 30
+MIN_IDLE_TIME = 45
+
+# Common english stopwords for tag extraction
+_STOPWORDS = {
+    "the", "and", "for", "with", "this", "that", "from", "into", "your",
+    "have", "will", "would", "there", "their", "about", "which", "when",
+    "what", "were", "been", "also", "than", "then", "them", "they",
+    "http", "https", "www", "com", "www.", "page", "date", "name",
+}
+
+
+def _dir_should_skip(dir_name: str) -> bool:
+    """Decide whether a directory should be descended into."""
+    d = dir_name.lower()
+    if d.startswith(".") or d.startswith("$"):
+        return True
+    if d in SKIP_DIRS:
+        return True
+    if any(pat in d for pat in SKIP_DIR_PATTERNS):
+        return True
+    return False
+
+
+# ============================================================
+# Indexer
+# ============================================================
 
 class FileIndexer:
     def __init__(self):
-        self.index = self.load_index()
+        self.index = self._load_and_migrate()
         self.is_running = False
         self.is_paused = False
         self.last_activity = time.time()
@@ -65,402 +154,502 @@ class FileIndexer:
         self.files_skipped = 0
         self.files_removed = 0
         self.current_file = None
-        self.scan_mode = "initial"  # "initial" or "incremental"
-        
-    def load_index(self) -> dict:
-        """Load existing index from JSON file"""
+        self.scan_mode = "initial"
+        self._lock = threading.RLock()
+
+    # ---------------- storage ----------------
+
+    def _load_and_migrate(self) -> dict:
+        """Load index; prune entries that no longer match DOC policy."""
+        data = {"files": {}, "last_scan": None, "stats": {}}
         if os.path.exists(INDEX_FILE):
             try:
-                with open(INDEX_FILE, 'r', encoding='utf-8') as f:
-                    return json.load(f)
-            except:
-                return {"files": {}, "last_scan": None, "stats": {}}
-        return {"files": {}, "last_scan": None, "stats": {}}
-    
-    def save_index(self):
-        """Save index to JSON file"""
-        self.index["last_scan"] = datetime.now().isoformat()
-        self.index["stats"] = {
-            "total_files": len(self.index["files"]),
-            "new_indexed": self.files_indexed,
-            "updated": self.files_updated,
-            "skipped": self.files_skipped,
-            "removed": self.files_removed,
-            "mode": self.scan_mode
+                with open(INDEX_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                data.setdefault("files", {})
+            except Exception:
+                data = {"files": {}, "last_scan": None, "stats": {}}
+
+        # Migration: drop anything that is not a user document
+        pruned = {
+            p: e for p, e in data["files"].items()
+            if Path(p).suffix.lower() in DOC_EXTENSIONS
         }
-        with open(INDEX_FILE, 'w', encoding='utf-8') as f:
-            json.dump(self.index, f, indent=2, ensure_ascii=False)
-    
-    def get_file_hash(self, filepath: str) -> str:
-        """Get MD5 hash of file for change detection"""
+        dropped = len(data["files"]) - len(pruned)
+        if dropped:
+            print(f"🧹 Pruned {dropped} non-document entries from index")
+        data["files"] = pruned
+        return data
+
+    def save_index(self):
+        with self._lock:
+            self.index["last_scan"] = datetime.now().isoformat()
+            self.index["stats"] = {
+                "total_files": len(self.index["files"]),
+                "new_indexed": self.files_indexed,
+                "updated": self.files_updated,
+                "skipped": self.files_skipped,
+                "removed": self.files_removed,
+                "mode": self.scan_mode,
+            }
+            tmp = INDEX_FILE + ".tmp"
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(self.index, f, indent=1, ensure_ascii=False)
+                os.replace(tmp, INDEX_FILE)
+            except Exception as e:
+                print(f"⚠️ Index save failed: {e}")
+
+    # ---------------- helpers ----------------
+
+    @staticmethod
+    def get_file_hash(filepath: str):
         try:
-            with open(filepath, 'rb') as f:
-                return hashlib.md5(f.read(8192)).hexdigest()  # Hash first 8KB
-        except:
+            h = hashlib.md5()
+            with open(filepath, "rb") as f:
+                h.update(f.read(65536))
+            return h.hexdigest()
+        except Exception:
             return None
-    
-    def extract_text(self, filepath: str) -> str:
-        """Extract text content from file"""
+
+    @staticmethod
+    def extract_text(filepath: str) -> str:
+        """Extract searchable text from a document."""
         ext = Path(filepath).suffix.lower()
-        
         try:
-            # Plain text files
-            if ext in {'.txt', '.md', '.json', '.csv', '.xml', '.log', '.ini', '.cfg', 
-                       '.yaml', '.yml', '.py', '.js', '.ts', '.java', '.cpp', '.c', '.h', '.css', '.html', '.htm'}:
-                with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
-                    return f.read()[:50000]  # First 50K chars
-            
-            # PDF files
-            elif ext == '.pdf':
+            if ext in {".txt", ".md", ".csv", ".rtf"}:
+                with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+                    return f.read(TEXT_READ_CAP)
+
+            if ext == ".pdf":
                 try:
-                    import PyPDF2
-                    with open(filepath, 'rb') as f:
-                        reader = PyPDF2.PdfReader(f)
+                    import fitz  # PyMuPDF - already a project dependency, much faster than PyPDF2
+                    with fitz.open(filepath) as doc:
                         text = ""
-                        for page in reader.pages[:10]:  # First 10 pages
-                            text += page.extract_text() or ""
-                        return text[:50000]
-                except ImportError:
-                    return "[PDF - PyPDF2 not installed]"
-            
-            # Word documents
-            elif ext in {'.docx', '.doc'}:
+                        for page in doc:
+                            text += page.get_text()
+                            if len(text) > TEXT_READ_CAP:
+                                break
+                        return text[:TEXT_READ_CAP]
+                except Exception:
+                    return ""
+
+            if ext == ".docx":
                 try:
                     from docx import Document
                     doc = Document(filepath)
-                    text = "\n".join([p.text for p in doc.paragraphs])
-                    return text[:50000]
-                except ImportError:
-                    return "[DOCX - python-docx not installed]"
-            
-            # Excel files
-            elif ext in {'.xlsx', '.xls'}:
+                    parts = [p.text for p in doc.paragraphs if p.text]
+                    text = "\n".join(parts)
+                    # tables often hold the real data
+                    for table in doc.tables[:10]:
+                        for row in table.rows:
+                            text += "\n" + "\t".join(c.text for c in row.cells)
+                    return text[:TEXT_READ_CAP]
+                except Exception:
+                    return ""
+
+            if ext == ".xlsx":
                 try:
                     import openpyxl
-                    wb = openpyxl.load_workbook(filepath, data_only=True)
+                    wb = openpyxl.load_workbook(filepath, data_only=True, read_only=True)
                     text = ""
-                    for sheet in wb.worksheets[:3]:  # First 3 sheets
-                        for row in sheet.iter_rows(max_row=100):
-                            for cell in row:
-                                if cell.value:
-                                    text += str(cell.value) + " "
-                    return text[:50000]
-                except ImportError:
-                    return "[XLSX - openpyxl not installed]"
-            
+                    for sheet in wb.worksheets[:5]:
+                        for row in sheet.iter_rows(max_row=200):
+                            vals = [str(c.value) for c in row if c.value is not None]
+                            if vals:
+                                text += " | ".join(vals) + "\n"
+                            if len(text) > TEXT_READ_CAP:
+                                break
+                    wb.close()
+                    return text[:TEXT_READ_CAP]
+                except Exception:
+                    return ""
+
+            if ext == ".pptx":
+                try:
+                    from pptx import Presentation
+                    prs = Presentation(filepath)
+                    text = ""
+                    for slide in prs.slides:
+                        for shape in slide.shapes:
+                            if shape.has_text_frame:
+                                text += shape.text_frame.text + "\n"
+                    return text[:TEXT_READ_CAP]
+                except Exception:
+                    return ""
+        except Exception:
             return ""
-        except Exception as e:
-            return f"[Error reading file: {e}]"
-    
+        # .doc / .xls legacy formats need extra parsers - metadata-only indexing
+        return ""
+
+    @staticmethod
+    def _heuristic_summary(text: str, filepath: str) -> str:
+        """Fast, dependency-free summary: first meaningful lines of the doc."""
+        if not text:
+            return ""
+        lines = []
+        for raw in text.splitlines():
+            line = re.sub(r"\s+", " ", raw).strip()
+            if len(line) >= 8 and not line.startswith(("http", "www.")):
+                lines.append(line)
+            if sum(len(l) for l in lines) > 220 or len(lines) >= 3:
+                break
+        summary = " … ".join(lines)[:260]
+        return summary
+
+    @staticmethod
+    def _extract_tags(text: str, filename: str) -> list:
+        words = re.findall(r"[a-zA-Z][a-zA-Z0-9_']{3,}", (text or "")[:4000].lower())
+        counts = {}
+        for w in words:
+            if w not in _STOPWORDS:
+                counts[w] = counts.get(w, 0) + 1
+        top = [w for w, _ in sorted(counts.items(), key=lambda kv: -kv[1])[:6]]
+        name_words = [w.lower() for w in re.findall(r"[A-Za-z0-9]+", Path(filename).stem) if len(w) > 2]
+        tags = []
+        for t in name_words + top:
+            if t not in tags:
+                tags.append(t)
+        return tags[:8]
+
     def generate_summary_and_tags(self, text: str, filename: str) -> dict:
-        """Use gemma3 to generate summary and tags for file content"""
-        if not text or len(text) < 50:
-            return {"summary": "File too small or empty", "tags": []}
-        
-        # Truncate text for AI processing
-        text_sample = text[:5000]
-        
-        prompt = f"""Analyze this file content and provide:
-1. A brief summary (1-2 sentences)
-2. 10-15 relevant tags/keywords
-
-File name: {filename}
-Content:
-{text_sample}
-
-Respond in this exact JSON format only:
-{{"summary": "your summary here", "tags": ["tag1", "tag2", "tag3", ...]}}
-"""
-        
-        try:
-            result = subprocess.run(
-                ['ollama', 'run', OLLAMA_MODEL, prompt],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                encoding='utf-8',
-                errors='ignore'
-            )
-            
-            response = result.stdout.strip()
-            
-            # Extract JSON from response
-            import re
-            json_match = re.search(r'\{[^{}]*"summary"[^{}]*"tags"[^{}]*\}', response, re.DOTALL)
-            if json_match:
-                return json.loads(json_match.group())
-            
-            # Try to parse entire response as JSON
+        """AI summaries only when explicitly enabled; heuristics otherwise."""
+        summary = self._heuristic_summary(text, filename)
+        tags = self._extract_tags(text, filename)
+        if ENABLE_AI_SUMMARIES and len(text or "") > 200:
             try:
-                return json.loads(response)
-            except:
-                pass
-            
-            return {"summary": "Could not parse AI response", "tags": []}
-            
-        except subprocess.TimeoutExpired:
-            return {"summary": "AI timeout", "tags": []}
-        except Exception as e:
-            return {"summary": f"AI error: {str(e)}", "tags": []}
-    
-    def should_index_file(self, filepath: str) -> tuple:
-        """Check if file should be indexed. Returns (should_index, reason)"""
+                import subprocess
+                prompt = (
+                    'Summarize this document in one sentence and give 8 keywords. '
+                    'Reply as JSON: {"summary": "...", "tags": ["...", ...]}\n\n'
+                    f"File: {filename}\n{text[:4000]}"
+                )
+                result = subprocess.run(
+                    ["ollama", "run", OLLAMA_MODEL, prompt],
+                    capture_output=True, text=True, timeout=60,
+                    encoding="utf-8", errors="ignore",
+                )
+                m = re.search(r"\{[^{}]*\"summary\"[^{}]*\}", result.stdout, re.DOTALL)
+                if m:
+                    parsed = json.loads(m.group())
+                    if parsed.get("summary"):
+                        summary = parsed["summary"]
+                    if isinstance(parsed.get("tags"), list) and parsed["tags"]:
+                        tags = [str(t) for t in parsed["tags"]][:8]
+            except Exception:
+                pass  # heuristics already provide a usable fallback
+        return {"summary": summary, "tags": tags}
+
+    # ---------------- decision ----------------
+
+    def should_index_file(self, filepath: str):
+        ext = Path(filepath).suffix.lower()
+        if ext not in DOC_EXTENSIONS:
+            return (False, "extension")
         try:
-            # Check extension
-            ext = Path(filepath).suffix.lower()
-            if ext not in INDEXABLE_EXTENSIONS:
-                return (False, "extension")
-            
-            # Check size
-            size = os.path.getsize(filepath)
-            if size > MAX_FILE_SIZE or size == 0:
-                return (False, "size")
-            
-            # Get current file info
             stat = os.stat(filepath)
-            current_mtime = datetime.fromtimestamp(stat.st_mtime).isoformat()
-            
-            # Check if already indexed
-            if filepath in self.index["files"]:
-                existing = self.index["files"][filepath]
-                
-                # Check if file was modified (by modification time first, then hash)
-                if existing.get("modified") == current_mtime:
-                    self.files_skipped += 1
-                    return (False, "unchanged")  # Same modification time = unchanged
-                
-                # Modification time changed - check hash to confirm
-                file_hash = self.get_file_hash(filepath)
-                if existing.get("hash") == file_hash:
-                    # Hash same but mtime different - just update mtime
-                    self.index["files"][filepath]["modified"] = current_mtime
-                    self.files_skipped += 1
-                    return (False, "hash_unchanged")
-                
-                # File changed - need to re-index
-                return (True, "updated")
-            
-            # New file - needs indexing
-            return (True, "new")
-        except:
+        except OSError:
             return (False, "error")
-    
-    def index_file(self, filepath: str):
-        """Index a single file"""
+        if stat.st_size == 0 or stat.st_size > MAX_FILE_SIZE:
+            return (False, "size")
+
+        current_mtime = datetime.fromtimestamp(stat.st_mtime).isoformat()
+        with self._lock:
+            existing = self.index["files"].get(filepath)
+        if existing:
+            if existing.get("modified") == current_mtime:
+                self.files_skipped += 1
+                return (False, "unchanged")
+            if existing.get("hash") == self.get_file_hash(filepath):
+                with self._lock:
+                    self.index["files"][filepath]["modified"] = current_mtime
+                self.files_skipped += 1
+                return (False, "hash_unchanged")
+            return (True, "updated")
+        return (True, "new")
+
+    def index_file(self, filepath: str, reason: str):
         try:
-            self.current_file = filepath
-            
-            # Get file info
             stat = os.stat(filepath)
-            file_hash = self.get_file_hash(filepath)
-            
-            # Extract text content
             text = self.extract_text(filepath)
-            
-            # Generate AI summary and tags
-            ai_result = self.generate_summary_and_tags(text, os.path.basename(filepath))
-            
-            # Store in index
-            self.index["files"][filepath] = {
+            ai = self.generate_summary_and_tags(text, os.path.basename(filepath))
+            entry = {
                 "name": os.path.basename(filepath),
                 "path": filepath,
                 "type": Path(filepath).suffix.lower(),
                 "size": stat.st_size,
                 "modified": datetime.fromtimestamp(stat.st_mtime).isoformat(),
                 "indexed_at": datetime.now().isoformat(),
-                "hash": file_hash,
-                "summary": ai_result.get("summary", ""),
-                "tags": ai_result.get("tags", [])
+                "hash": self.get_file_hash(filepath),
+                "summary": ai.get("summary", ""),
+                "tags": ai.get("tags", []),
+                "content": (text or "")[:CONTENT_SAMPLE_CHARS].lower(),
             }
-            
-            self.files_indexed += 1
-            
-            # Save periodically (every 10 files)
-            if self.files_indexed % 10 == 0:
-                self.save_index()
-                print(f"📁 Indexed {self.files_indexed} files...")
-            
+            with self._lock:
+                self.index["files"][filepath] = entry
+            if reason == "updated":
+                self.files_updated += 1
+            else:
+                self.files_indexed += 1
         except Exception as e:
             print(f"❌ Error indexing {filepath}: {e}")
-    
+
+    # ---------------- scanning ----------------
+
     def scan_directory(self, directory: str):
-        """Scan a directory for files to index"""
         try:
             for root, dirs, files in os.walk(directory):
-                # Skip blacklisted directories
-                dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-                
+                dirs[:] = [d for d in dirs if not _dir_should_skip(d)]
                 for filename in files:
-                    # Check if we should pause
                     while self.is_paused:
-                        time.sleep(1)
-                    
+                        time.sleep(0.5)
                     if not self.is_running:
                         return
-                    
                     filepath = os.path.join(root, filename)
-                    
-                    should_index, reason = self.should_index_file(filepath)
-                    if should_index:
-                        if reason == "updated":
-                            self.files_updated += 1
-                        self.index_file(filepath)
-                        # Rate limit: 3 files per minute (20 second delay)
-                        time.sleep(INDEX_DELAY_SECONDS)
-                        
+                    should, reason = self.should_index_file(filepath)
+                    if should:
+                        self.current_file = filepath
+                        self.index_file(filepath, reason)
+                        time.sleep(INTER_FILE_DELAY)
         except PermissionError:
             pass
         except Exception as e:
             print(f"❌ Error scanning {directory}: {e}")
-    
+
     def cleanup_deleted_files(self):
-        """Remove entries for files that no longer exist"""
-        files_to_remove = []
-        for filepath in self.index["files"]:
-            if not os.path.exists(filepath):
-                files_to_remove.append(filepath)
-        
-        for filepath in files_to_remove:
-            del self.index["files"][filepath]
+        stale = [p for p in list(self.index["files"].keys()) if not os.path.exists(p)]
+        for p in stale:
+            with self._lock:
+                del self.index["files"][p]
             self.files_removed += 1
-        
-        if files_to_remove:
-            print(f"🗑️ Removed {len(files_to_remove)} deleted files from index")
-    
+        if stale:
+            print(f"🗑️ Removed {len(stale)} deleted files from index")
+
     def run_indexing(self, continuous=True):
-        """Main indexing loop"""
         print("🔍 Starting file indexing...")
         self.is_running = True
-        
+
         while self.is_running:
-            # Reset counters for this scan
             self.files_indexed = 0
             self.files_updated = 0
             self.files_skipped = 0
             self.files_removed = 0
-            
-            # Determine scan mode
-            if len(self.index["files"]) == 0:
-                self.scan_mode = "initial"
-                print("📋 Mode: Initial full scan")
-            else:
-                self.scan_mode = "incremental"
-                print(f"📋 Mode: Incremental update ({len(self.index['files'])} files in index)")
-            
-            # First, cleanup deleted files
+            self.scan_mode = "initial" if len(self.index["files"]) == 0 else "incremental"
+            print(f"📋 Mode: {self.scan_mode} ({len(self.index['files'])} docs indexed)")
+
             self.cleanup_deleted_files()
-            
-            # Index priority directories
-            for priority_dir in PRIORITY_DIRS:
-                if os.path.exists(priority_dir) and self.is_running:
-                    print(f"📂 Scanning: {priority_dir}")
-                    self.scan_directory(priority_dir)
-            
-            # Then scan all drives (only on initial scan and NOT in dev mode)
-            if self.is_running and self.scan_mode == "initial" and not DEV_MODE:
-                import string
-                drives = [f"{d}:\\" for d in string.ascii_uppercase if os.path.exists(f"{d}:\\")]
-                
-                for drive in drives:
-                    if not self.is_running:
-                        break
-                    print(f"💾 Scanning drive: {drive}")
-                    self.scan_directory(drive)
-            elif DEV_MODE:
-                print("📋 DEV_MODE: Skipping full drive scan (Desktop only)")
-            
-            # Save index
-            self.save_index()
-            print(f"✅ Scan complete! New: {self.files_indexed}, Updated: {self.files_updated}, Skipped: {self.files_skipped}, Removed: {self.files_removed}")
-            
-            if not continuous:
-                break
-            
-            # Wait before next scan (5 minutes)
-            print("💤 Waiting 5 minutes before next scan...")
-            for _ in range(300):  # 5 minutes in seconds
+
+            for d in PRIORITY_DIRS:
                 if not self.is_running:
                     break
-                while self.is_paused:
+                print(f"📂 Scanning: {d}")
+                self.scan_directory(d)
+
+            if self.is_running:
+                print(f"📂 Scanning home: {_home()}")
+                self.scan_directory(_home())
+
+            if self.is_running and SCAN_ALL_DRIVES:
+                import string
+                for letter in string.ascii_uppercase:
+                    drive = f"{letter}:\\"
+                    if os.path.exists(drive) and self.is_running:
+                        print(f"💾 Scanning drive: {drive}")
+                        self.scan_directory(drive)
+
+            self.save_index()
+            print(
+                f"✅ Scan complete! New: {self.files_indexed}, Updated: {self.files_updated}, "
+                f"Skipped: {self.files_skipped}, Removed: {self.files_removed}, "
+                f"Total docs: {len(self.index['files'])}"
+            )
+
+            if not continuous:
+                break
+
+            print(f"💤 Waiting before next scan ({SCAN_INTERVAL_SECONDS // 60} min)...")
+            waited = 0
+            while waited < SCAN_INTERVAL_SECONDS and self.is_running:
+                if not self.is_paused:
                     time.sleep(1)
-                time.sleep(1)
-        
+                    waited += 1
+                else:
+                    time.sleep(1)
+
         self.is_running = False
-    
+
+    # ---------------- lifecycle ----------------
+
     def pause(self):
-        """Pause indexing (when user is active)"""
         self.is_paused = True
-        print("⏸️ Indexing paused")
-    
+
     def resume(self):
-        """Resume indexing (when system is idle)"""
         self.is_paused = False
-        print("▶️ Indexing resumed")
-    
+
     def stop(self):
-        """Stop indexing completely"""
         self.is_running = False
         self.is_paused = False
         self.save_index()
-        print("⏹️ Indexing stopped")
-    
+
     def notify_activity(self):
-        """Called when user activity is detected"""
         self.last_activity = time.time()
         if self.is_running and not self.is_paused:
             self.pause()
-    
+
     def check_idle(self):
-        """Check if system is idle and resume/pause accordingly"""
-        idle_time = time.time() - self.last_activity
-        if idle_time > MIN_IDLE_TIME:
-            if self.is_paused:
-                self.resume()
-        else:
-            if not self.is_paused and self.is_running:
-                self.pause()
+        idle = time.time() - self.last_activity
+        if idle > MIN_IDLE_TIME:
+            self.resume()
+        elif self.is_running:
+            self.pause()
 
 
-# Global indexer instance
+# ============================================================
+# Unified ranked search
+# ============================================================
+
+def _resolve_type_filter(type_filter):
+    if not type_filter:
+        return None
+    t = type_filter.lower().lstrip(".")
+    if t in TYPE_ALIASES:
+        return TYPE_ALIASES[t]
+    if not t.startswith("."):
+        t = "." + t
+    return {t}
+
+
+def _snippet_for(entry, terms):
+    """Small context window around the first matching term."""
+    hay = (entry.get("content") or "") or (entry.get("summary") or "").lower()
+    for term in terms:
+        idx = hay.find(term)
+        if idx != -1:
+            start = max(0, idx - 40)
+            end = min(len(hay), idx + 90)
+            return ("…" if start else "") + hay[start:end].strip() + ("…" if end < len(hay) else "")
+    return (entry.get("summary") or "")[:130]
+
+
+def search_index(query: str, type_filter: str = None, limit: int = 50) -> dict:
+    """
+    Ranked multi-term search over the live index.
+    Score weights: exact name > name prefix > name contains > tags >
+    path > summary > content. Recent files get a small boost.
+    """
+    indexer = get_indexer()
+    exts = _resolve_type_filter(type_filter)
+    query = (query or "").strip()
+    terms = [t for t in re.findall(r"\w+", query.lower()) if len(t) >= 2]
+
+    now = datetime.now()
+    results = []
+
+    with indexer._lock:
+        entries = list(indexer.index["files"].values())
+
+    for entry in entries:
+        if exts and entry.get("type") not in exts:
+            continue
+
+        name = entry.get("name", "").lower()
+        stem = Path(name).stem.lower()
+        path = entry.get("path", "").lower()
+        tags = " ".join(entry.get("tags", [])).lower()
+        summary = (entry.get("summary") or "").lower()
+        content = entry.get("content") or ""
+
+        score = 0
+        matched_all = True
+
+        for term in terms:
+            s = 0
+            if stem == term:
+                s += 120
+            elif stem.startswith(term):
+                s += 70
+            elif term in name:
+                s += 45
+            matched_term = s > 0
+            if term in tags:
+                s += 28
+                matched_term = True
+            if term in path:
+                s += 12
+                matched_term = True
+            if term in summary:
+                s += 18
+                matched_term = True
+            if term in content:
+                s += 8
+                matched_term = True
+            if not matched_term:
+                matched_all = False
+                break
+            score += s
+
+        if not matched_all:
+            continue
+
+        # recency boost
+        try:
+            mod_days = (now - datetime.fromisoformat(entry.get("modified"))).days
+            if mod_days <= 7:
+                score += 8
+            elif mod_days <= 30:
+                score += 4
+        except Exception:
+            pass
+
+        out = {k: entry.get(k) for k in ("name", "path", "type", "size", "modified", "summary", "tags")}
+        out["score"] = score
+        out["snippet"] = _snippet_for(entry, terms) if terms else (entry.get("summary") or "")[:130]
+        results.append(out)
+
+    results.sort(key=lambda r: (-r["score"], r.get("modified") or ""), reverse=False)
+    results.sort(key=lambda r: -r["score"])
+    return {
+        "results": results[:limit],
+        "total": len(results),
+        "indexed_docs": len(entries),
+    }
+
+
+# ============================================================
+# Global instance & lifecycle API (unchanged signatures)
+# ============================================================
+
 _indexer = None
 
+
 def get_indexer() -> FileIndexer:
-    """Get or create the global indexer instance"""
     global _indexer
     if _indexer is None:
         _indexer = FileIndexer()
     return _indexer
 
+
 def start_background_indexing():
-    """Start background indexing in a separate thread"""
     indexer = get_indexer()
-    
     if indexer.is_running:
         print("⚠️ Indexer already running")
         return
-    
-    # Start indexing in background thread
-    thread = threading.Thread(target=indexer.run_indexing, daemon=True)
-    thread.start()
-    
-    # Start idle checker
+    threading.Thread(target=indexer.run_indexing, daemon=True).start()
+
     def idle_checker():
         while indexer.is_running:
             indexer.check_idle()
             time.sleep(IDLE_CHECK_INTERVAL)
-    
-    idle_thread = threading.Thread(target=idle_checker, daemon=True)
-    idle_thread.start()
-    
+
+    threading.Thread(target=idle_checker, daemon=True).start()
     print("🚀 Background indexing started")
 
+
 def notify_user_activity():
-    """Notify the indexer that user is active"""
-    indexer = get_indexer()
-    indexer.notify_activity()
+    get_indexer().notify_activity()
+
 
 def get_index_stats() -> dict:
-    """Get current indexing statistics"""
     indexer = get_indexer()
     return {
         "is_running": indexer.is_running,
@@ -472,20 +661,16 @@ def get_index_stats() -> dict:
         "files_removed": indexer.files_removed,
         "current_file": indexer.current_file,
         "total_in_index": len(indexer.index.get("files", {})),
-        "last_scan": indexer.index.get("last_scan")
+        "last_scan": indexer.index.get("last_scan"),
     }
 
+
 def stop_indexing():
-    """Stop the background indexer"""
-    indexer = get_indexer()
-    indexer.stop()
+    get_indexer().stop()
 
 
 if __name__ == "__main__":
-    # Run standalone for testing
     print("=" * 50)
-    print("Murphix File Indexer - Standalone Mode")
+    print("Murphix File Indexer v2 - Standalone Mode")
     print("=" * 50)
-    
-    indexer = FileIndexer()
-    indexer.run_indexing()
+    FileIndexer().run_indexing(continuous=False)

@@ -19,11 +19,6 @@ export interface FileSearchResult {
     metadata?: Record<string, unknown>;
 }
 
-export interface ResearchResponse {
-    result: string;
-    success: boolean;
-}
-
 // Chat API
 export async function sendMessage(message: string): Promise<ChatResponse> {
     const response = await fetch(`${API_BASE}/api/chat`, {
@@ -75,18 +70,64 @@ export async function* streamMessage(message: string): AsyncGenerator<string> {
     }
 }
 
-// Research API
-export async function research(query: string, type: 'research' | 'news' | 'fact_check' = 'research'): Promise<ResearchResponse> {
-    const response = await fetch(`${API_BASE}/api/research`, {
+// System stats
+export interface SystemStats {
+    cpu_percent: number;
+    memory_percent: number;
+    memory_used_gb?: number;
+    memory_total_gb?: number;
+    error?: string;
+}
+
+export async function getSystemStats(): Promise<SystemStats> {
+    const response = await fetch(`${API_BASE}/api/system/stats`);
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+    return response.json();
+}
+
+// Document AI APIs
+export async function openDocument(path: string): Promise<{ success: boolean; text: string; name: string; path: string }> {
+    const response = await fetch(`${API_BASE}/api/documents/open`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, type }),
+        body: JSON.stringify({ path }),
     });
-
     if (!response.ok) {
-        throw new Error(`API error: ${response.status}`);
+        const err = await response.json().catch(() => null);
+        throw new Error(err?.detail || `API error: ${response.status}`);
     }
+    return response.json();
+}
 
+export async function saveDocument(path: string, content: string): Promise<{ success: boolean; path: string }> {
+    const response = await fetch(`${API_BASE}/api/documents/save`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path, content }),
+    });
+    if (!response.ok) {
+        const err = await response.json().catch(() => null);
+        throw new Error(err?.detail || `API error: ${response.status}`);
+    }
+    return response.json();
+}
+
+export async function aiEditDocument(selection: string, prompt: string, fullText?: string): Promise<{ success: boolean; result: string }> {
+    const response = await fetch(`${API_BASE}/api/documents/ai-edit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ selection, prompt, full_text: fullText }),
+    });
+    if (!response.ok) {
+        const err = await response.json().catch(() => null);
+        throw new Error(err?.detail || `API error: ${response.status}`);
+    }
+    return response.json();
+}
+
+// Indexer status
+export async function getIndexerStatus(): Promise<Record<string, unknown>> {
+    const response = await fetch(`${API_BASE}/api/indexer/status`);
     return response.json();
 }
 

@@ -7,17 +7,47 @@ from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 import screen_brightness_control as sbc
 
 ### ✅ Volume Control
+def _get_volume_interface():
+    """Returns IAudioEndpointVolume - supports both legacy and modern pycaw."""
+    speakers = AudioUtilities.GetSpeakers()
+    # Modern pycaw (2024+): AudioDevice wrapper exposes .EndpointVolume directly
+    if hasattr(speakers, "EndpointVolume"):
+        return speakers.EndpointVolume
+    # Legacy pycaw: raw IMMDevice that we must Activate ourselves
+    interface = speakers.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+    return cast(interface, POINTER(IAudioEndpointVolume))
+
+def get_current_volume():
+    """Reads the current master volume percentage (0-100)."""
+    try:
+        return int(round(_get_volume_interface().GetMasterVolumeLevelScalar() * 100))
+    except Exception as e:
+        print(f"❌ Error reading volume: {e}")
+        return None
+
+def is_muted():
+    """Returns True if the system audio is muted."""
+    try:
+        return bool(_get_volume_interface().GetMute())
+    except Exception as e:
+        print(f"❌ Error reading mute state: {e}")
+        return None
+
 def adjust_volume(volume_percentage):
-    """Sets system volume to the given percentage."""
+    """Sets system volume to the given percentage and un-mutes if needed."""
     try:
         volume_percentage = int(volume_percentage)
-        devices = AudioUtilities.GetSpeakers()
-        interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-        volume = cast(interface, POINTER(IAudioEndpointVolume))
+        volume_percentage = max(0, min(100, volume_percentage))
+        volume = _get_volume_interface()
         volume.SetMasterVolumeLevelScalar(volume_percentage / 100, None)
-        print(f"✅ System volume set to {volume_percentage}%")
+        # Setting the level does NOT clear the mute flag - do it explicitly,
+        # otherwise the system stays silent even at higher volume.
+        volume.SetMute(0, None)
+        print(f"✅ System volume set to {volume_percentage}% (unmuted)")
+        return f"System volume set to {volume_percentage}% and unmuted"
     except Exception as e:
         print(f"❌ Error adjusting volume: {e}")
+        raise  # Propagate so callers report failure instead of fake success
 
 ### ✅ Brightness Control
 def adjust_brightness(brightness_percentage):
@@ -62,40 +92,3 @@ def maximize_all_windows():
     print("📈 All windows maximized.")
 
 ### ✅ Dynamic Execution from `ai_response.json`
-def execute_system_commands():
-    """Reads `ai_response.json` and executes system-related tasks."""
-    try:
-        with open("ai_response.json", "r") as file:
-            data = json.load(file)
-        
-        tasks = data.get("steps", [])
-
-        for task in tasks:
-            func = task["function"]
-            params = task.get("input", {})
-
-            if func == "adjust_volume":
-                adjust_volume(params.get("volume_percentage", 50))  # Default: 50%
-            elif func == "adjust_brightness":
-                adjust_brightness(params.get("brightness_percentage", 70))  # Default: 70%
-            elif func == "shutdown_system":
-                shutdown_system()
-            elif func == "restart_system":
-                restart_system()
-            elif func == "sleep_system":
-                sleep_system()
-            elif func == "lock_screen":
-                lock_screen()
-            elif func == "minimize_all_windows":
-                minimize_all_windows()
-            elif func == "maximize_all_windows":
-                maximize_all_windows()
-            else:
-                print(f"⚠️ Unknown function: {func}")
-
-    except Exception as e:
-        print(f"❌ Error executing system commands: {e}")
-
-# ✅ Auto-run when executed as main
-if __name__ == "__main__":
-    execute_system_commands()

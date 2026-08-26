@@ -16,7 +16,9 @@ def load_modules():
 
                 for attr_name in dir(module):
                     attr = getattr(module, attr_name)
-                    if callable(attr) and not attr_name.startswith("__"):
+                    # Exclude dunders AND internal helpers (single underscore):
+                    # only public functions become agent-callable tools.
+                    if callable(attr) and not attr_name.startswith("_"):
                         function_map[attr_name] = attr
                         functions.append(attr_name)
 

@@ -1,203 +1,467 @@
 {
-    "modules.ai_companion": {
-        "generate_text": {
-            "description": "Generates a conversational AI response for the given query.",
-            "parameters": [
-                "query"
-            ]
-        }
-    },
-    "modules.clipboard_manager": {
-        "copy_to_clipboard": {
-            "description": "Copies text to clipboard.",
-            "parameters": [
-                "text"
-            ]
-        },
-        "execute_clipboard_tasks": {
-            "description": "Reads `ai_response.json` and executes clipboard tasks.",
-            "parameters": []
-        },
-        "paste_from_clipboard": {
-            "description": "Pastes text from clipboard.",
-            "parameters": []
-        }
-    },
-    "modules.file_management": {
-        "check_file_exists": {
-            "description": "Checks if a file exists.",
-            "parameters": [
-                "file_path"
-            ]
-        },
-        "copy_file": {
-            "description": "Copies a file to a new location.",
-            "parameters": [
-                "source",
-                "destination"
-            ]
-        },
-        "create_file": {
-            "description": "Creates a file. Use 'Desktop', 'Documents', 'Downloads' for path, or a full path. If no path provided, creates on Desktop.",
-            "parameters": [
-                "file_name",
-                "path"
-            ]
-        },
-        "delete_file": {
-            "description": "Deletes a file if it exists.",
-            "parameters": [
-                "file_path"
-            ]
-        },
-        "move_file": {
-            "description": "Moves a file to a new location.",
-            "parameters": [
-                "source",
-                "destination"
-            ]
-        },
-        "open_file": {
-            "description": "Opens any file.",
-            "parameters": [
-                "file_path"
-            ]
-        },
-        "open_last_created_file": {
-            "description": "Opens the last created document if it exists.",
-            "parameters": []
-        },
-        "rename_file": {
-            "description": "Renames a file.",
-            "parameters": [
-                "old_name",
-                "new_name"
-            ]
-        }
-    },
-    "modules.media_control": {
-        "execute_media_commands": {
-            "description": "Reads `ai_response.json` and executes media-related tasks.",
-            "parameters": []
-        },
-        "next_track": {
-            "description": "Skips to next track.",
-            "parameters": []
-        },
-        "play_pause": {
-            "description": "Toggles play/pause.",
-            "parameters": []
-        },
-        "previous_track": {
-            "description": "Goes to previous track.",
-            "parameters": []
-        }
-    },
-    "modules.network_utils": {
-        "check_internet_speed": {
-            "description": "Checks download & upload speed and returns the results.",
-            "parameters": []
-        }
-    },
-    "modules.system_settings": {
-        "adjust_brightness": {
-            "description": "Sets screen brightness.",
-            "parameters": [
-                "brightness_percentage"
-            ]
-        },
-        "adjust_volume": {
-            "description": "Sets system volume to the given percentage.",
-            "parameters": [
-                "volume_percentage"
-            ]
-        },
-        "execute_system_commands": {
-            "description": "Reads `ai_response.json` and executes system-related tasks.",
-            "parameters": []
-        },
-        "lock_screen": {
-            "description": "Locks the screen.",
-            "parameters": []
-        },
-        "maximize_all_windows": {
-            "description": "Restores minimized windows.",
-            "parameters": []
-        },
-        "minimize_all_windows": {
-            "description": "Minimizes all open windows.",
-            "parameters": []
-        },
-        "restart_system": {
-            "description": "Restarts the computer.",
-            "parameters": []
-        },
-        "shutdown_system": {
-            "description": "Shuts down the computer.",
-            "parameters": []
-        },
-        "sleep_system": {
-            "description": "Puts the system to sleep.",
-            "parameters": []
-        }
-    },
-    "modules.task_scheduling": {
-        "execute_reminders": {
-            "description": "Reads ai_response.json and executes reminders dynamically.",
-            "parameters": []
-        },
-        "set_reminder": {
-            "description": "Sets a reminder after a delay.",
-            "parameters": [
-                "message",
-                "delay_seconds"
-            ]
-        }
-    },
-    "modules.web_automation": {
-        "check_website_status": {
-            "description": "Checks if a website is online.",
-            "parameters": [
-                "url"
-            ]
-        },
-        "open_url": {
-            "description": "Opens a website in the default web browser.",
-            "parameters": [
-                "url"
-            ]
-        },
-        "search_google": {
-            "description": "Searches a query on Google.",
-            "parameters": [
-                "query"
-            ]
-        }
-    },
-    "modules.internet_research": {
-        "research_topic": {
-            "description": "Research a topic comprehensively by searching multiple sources and providing a detailed answer.",
-            "parameters": [
-                "query"
-            ]
-        },
-        "search_web": {
-            "description": "Search the web for information about a query and provide a comprehensive answer.",
-            "parameters": [
-                "query"
-            ]
-        },
-        "get_latest_news": {
-            "description": "Get latest news about a specific topic by searching recent sources.",
-            "parameters": [
-                "topic"
-            ]
-        },
-        "fact_check": {
-            "description": "Fact check a specific claim or statement by researching multiple sources.",
-            "parameters": [
-                "claim"
-            ]
-        }
+  "modules.ai_companion": {
+    "generate_text": {
+      "description": "Generates a conversational AI response for the given query.",
+      "parameters": [
+        "query",
+        "depth"
+      ]
     }
+  },
+  "modules.clipboard_manager": {
+    "copy_to_clipboard": {
+      "description": "Copies text to clipboard.",
+      "parameters": [
+        "text"
+      ]
+    },
+    "paste_from_clipboard": {
+      "description": "Pastes text from clipboard.",
+      "parameters": []
+    }
+  },
+  "modules.file_management": {
+    "check_file_exists": {
+      "description": "Checks if a file exists.",
+      "parameters": [
+        "file_path"
+      ]
+    },
+    "copy_file": {
+      "description": "Copies a file to a new location.",
+      "parameters": [
+        "source",
+        "destination"
+      ]
+    },
+    "create_file": {
+      "description": "Creates a file (default Desktop, .txt). Supports content. Never overwrites unless asked.",
+      "parameters": [
+        "file_name",
+        "path",
+        "content",
+        "overwrite"
+      ]
+    },
+    "delete_file": {
+      "description": "Deletes a file if it exists.",
+      "parameters": [
+        "file_path"
+      ]
+    },
+    "move_file": {
+      "description": "Moves a file to a new location.",
+      "parameters": [
+        "source",
+        "destination"
+      ]
+    },
+    "open_file": {
+      "description": "Opens any file.",
+      "parameters": [
+        "file_path"
+      ]
+    },
+    "open_last_created_file": {
+      "description": "Opens the last created document if it exists.",
+      "parameters": []
+    },
+    "rename_file": {
+      "description": "Renames a file.",
+      "parameters": [
+        "old_name",
+        "new_name"
+      ]
+    },
+    "write_to_file": {
+      "description": "Writes or replaces content in a file. mode: replace or append.",
+      "parameters": [
+        "file_path",
+        "content",
+        "mode"
+      ]
+    },
+    "append_to_file": {
+      "description": "Appends a line of content to a file (creates if missing).",
+      "parameters": [
+        "file_path",
+        "content"
+      ]
+    },
+    "read_file": {
+      "description": "Reads and returns a text file content.",
+      "parameters": [
+        "file_path",
+        "max_chars"
+      ]
+    },
+    "file_info": {
+      "description": "Returns size, dates and type of a file.",
+      "parameters": [
+        "file_path"
+      ]
+    },
+    "list_files": {
+      "description": "Lists files in a folder (default Desktop), newest first.",
+      "parameters": [
+        "path",
+        "pattern",
+        "limit"
+      ]
+    },
+    "create_folder": {
+      "description": "Creates a folder (default Desktop).",
+      "parameters": [
+        "folder_name",
+        "path"
+      ]
+    },
+    "find_file_by_name": {
+      "description": "Finds a file by name in common locations, returns its full path.",
+      "parameters": [
+        "file_name"
+      ]
+    },
+    "smart_open_file": {
+      "description": "Opens a file the user describes in natural language (e.g. the file with vocabulary words). Searches index, opens if one clear match, else lists options.",
+      "parameters": [
+        "description"
+      ]
+    },
+    "open_from_candidates": {
+      "description": "Opens file(s) the user picked from the last search results. selection: a number (2), several (1 and 3), all, or a file name.",
+      "parameters": [
+        "selection"
+      ]
+    },
+    "read_document": {
+      "description": "Reads text from PDF, DOCX, PPTX, XLSX or text files. Use this to read documents.",
+      "parameters": [
+        "file_path",
+        "max_chars"
+      ]
+    },
+    "list_folders": {
+      "description": "Lists folders inside a location (default Desktop).",
+      "parameters": [
+        "path"
+      ]
+    },
+    "zip_files": {
+      "description": "Zips files or folders into one archive. file_paths: list or comma-separated.",
+      "parameters": [
+        "file_paths",
+        "output_name",
+        "path"
+      ]
+    },
+    "unzip_archive": {
+      "description": "Extracts a .zip archive.",
+      "parameters": [
+        "archive_path",
+        "dest_folder"
+      ]
+    }
+  },
+  "modules.media_control": {
+    "next_track": {
+      "description": "Skips to next track.",
+      "parameters": []
+    },
+    "play_pause": {
+      "description": "Toggles play/pause.",
+      "parameters": []
+    },
+    "previous_track": {
+      "description": "Goes to previous track.",
+      "parameters": []
+    }
+  },
+  "modules.network_utils": {
+    "check_internet_speed": {
+      "description": "Checks download & upload speed and returns the results.",
+      "parameters": []
+    }
+  },
+  "modules.system_settings": {
+    "adjust_brightness": {
+      "description": "Sets screen brightness.",
+      "parameters": [
+        "brightness_percentage"
+      ]
+    },
+    "adjust_volume": {
+      "description": "Sets system volume to the given percentage.",
+      "parameters": [
+        "volume_percentage"
+      ]
+    },
+    "lock_screen": {
+      "description": "Locks the screen.",
+      "parameters": []
+    },
+    "maximize_all_windows": {
+      "description": "Restores minimized windows.",
+      "parameters": []
+    },
+    "minimize_all_windows": {
+      "description": "Minimizes all open windows.",
+      "parameters": []
+    },
+    "restart_system": {
+      "description": "Restarts the computer.",
+      "parameters": []
+    },
+    "shutdown_system": {
+      "description": "Shuts down the computer.",
+      "parameters": []
+    },
+    "sleep_system": {
+      "description": "Puts the system to sleep.",
+      "parameters": []
+    }
+  },
+  "modules.task_scheduling": {
+    "set_reminder": {
+      "description": "Sets a reminder after a delay.",
+      "parameters": [
+        "message",
+        "delay_seconds"
+      ]
+    }
+  },
+  "modules.web_automation": {
+    "check_website_status": {
+      "description": "Checks if a website is online.",
+      "parameters": [
+        "url"
+      ]
+    },
+    "open_url": {
+      "description": "Opens a website in the default web browser.",
+      "parameters": [
+        "url"
+      ]
+    },
+    "search_google": {
+      "description": "Searches a query on Google.",
+      "parameters": [
+        "query"
+      ]
+    },
+    "download_file": {
+      "description": "Downloads a file from a URL (default Downloads folder).",
+      "parameters": [
+        "url",
+        "folder",
+        "file_name"
+      ]
+    },
+    "read_webpage": {
+      "description": "Reads the main text of a webpage for summaries.",
+      "parameters": [
+        "url",
+        "max_chars"
+      ]
+    }
+  },
+  "modules.internet_research": {
+    "research_topic": {
+      "description": "Research a topic comprehensively by searching multiple sources and providing a detailed answer.",
+      "parameters": [
+        "query"
+      ]
+    },
+    "search_web": {
+      "description": "Search the web for information about a query and provide a comprehensive answer.",
+      "parameters": [
+        "query"
+      ]
+    },
+    "get_latest_news": {
+      "description": "Get latest news about a specific topic by searching recent sources.",
+      "parameters": [
+        "topic"
+      ]
+    },
+    "fact_check": {
+      "description": "Fact check a specific claim or statement by researching multiple sources.",
+      "parameters": [
+        "claim"
+      ]
+    }
+  },
+  "modules.file_conversion": {
+    "create_pdf": {
+      "description": "Creates a brand-new PDF from text content (default Desktop).",
+      "parameters": [
+        "file_name",
+        "content",
+        "path",
+        "title"
+      ]
+    },
+    "text_to_pdf": {
+      "description": "Converts a .txt or .md file into a PDF.",
+      "parameters": [
+        "text_file_path",
+        "pdf_name",
+        "path"
+      ]
+    },
+    "word_to_pdf": {
+      "description": "Converts a .docx Word document into a PDF.",
+      "parameters": [
+        "docx_path",
+        "pdf_name",
+        "path"
+      ]
+    },
+    "merge_pdfs": {
+      "description": "Merges 2 or more PDFs into one. file_paths: list or comma-separated.",
+      "parameters": [
+        "file_paths",
+        "output_name",
+        "path"
+      ]
+    },
+    "pdf_info": {
+      "description": "Page count, size and metadata of a PDF.",
+      "parameters": [
+        "file_path"
+      ]
+    },
+    "extract_pdf_pages": {
+      "description": "Extracts pages into a new PDF. pages: 3-5 or 1,3,5.",
+      "parameters": [
+        "file_path",
+        "pages",
+        "output_name",
+        "path"
+      ]
+    },
+    "pdf_to_word": {
+      "description": "Converts a PDF into an editable .docx.",
+      "parameters": [
+        "file_path",
+        "output_name",
+        "path"
+      ]
+    }
+  },
+  "modules.productivity": {
+    "remember_fact": {
+      "description": "Saves a lasting fact about the user (name, preferences).",
+      "parameters": [
+        "key",
+        "value"
+      ]
+    },
+    "recall_fact": {
+      "description": "Recalls a stored fact, or lists everything remembered if no key.",
+      "parameters": [
+        "key"
+      ]
+    },
+    "forget_fact": {
+      "description": "Removes a stored fact from memory.",
+      "parameters": [
+        "key"
+      ]
+    },
+    "create_todo": {
+      "description": "Adds a task to the to-do list.",
+      "parameters": [
+        "task",
+        "priority"
+      ]
+    },
+    "list_todos": {
+      "description": "Shows the to-do list.",
+      "parameters": [
+        "show_done"
+      ]
+    },
+    "complete_todo": {
+      "description": "Marks a to-do done by number or name.",
+      "parameters": [
+        "task"
+      ]
+    },
+    "clear_completed_todos": {
+      "description": "Removes completed to-dos.",
+      "parameters": []
+    },
+    "set_alarm": {
+      "description": "Sets an alarm (7:30 AM / 19:45) that fires at that time.",
+      "parameters": [
+        "time_str",
+        "label"
+      ]
+    },
+    "list_alarms": {
+      "description": "Shows pending alarms.",
+      "parameters": []
+    },
+    "remove_alarm": {
+      "description": "Removes an alarm by label.",
+      "parameters": [
+        "label"
+      ]
+    }
+  },
+  "modules.window_app_control": {
+    "open_app": {
+      "description": "Opens a desktop app by name (chrome, notepad, word, spotify...).",
+      "parameters": [
+        "app_name"
+      ]
+    },
+    "close_app": {
+      "description": "Closes an app gracefully by name.",
+      "parameters": [
+        "app_name"
+      ]
+    },
+    "list_running_apps": {
+      "description": "Lists running user apps with memory usage.",
+      "parameters": []
+    },
+    "kill_process": {
+      "description": "Force-kills a process by PID or name (system processes protected).",
+      "parameters": [
+        "pid_or_name"
+      ]
+    },
+    "take_screenshot": {
+      "description": "Takes a screenshot, saves to Desktop.",
+      "parameters": [
+        "save_path"
+      ]
+    },
+    "set_wallpaper": {
+      "description": "Sets the desktop wallpaper to an image.",
+      "parameters": [
+        "image_path"
+      ]
+    },
+    "battery_status": {
+      "description": "Battery percent, charging state, time left.",
+      "parameters": []
+    },
+    "storage_info": {
+      "description": "Free/total disk space per drive.",
+      "parameters": [
+        "drive"
+      ]
+    },
+    "empty_recycle_bin": {
+      "description": "Empties the Windows Recycle Bin.",
+      "parameters": []
+    },
+    "toggle_mute": {
+      "description": "Toggles system mute on/off.",
+      "parameters": []
+    }
+  }
 }

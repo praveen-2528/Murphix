@@ -8,6 +8,18 @@ def execute_task_steps(task_data, stream_callback: Optional[Callable[[str], None
         print("⚠️ No valid task found in AI response!")
         return None
 
+    # Clarification questions and chat replies arrive as response-only payloads.
+    # Surface them to the user instead of falling through as "done".
+    if not task_data.get("steps") and task_data.get("response"):
+        response = task_data["response"]
+        if stream_callback:
+            try:
+                for i in range(0, len(response), 600):
+                    stream_callback(response[i:i + 600])
+            except Exception:
+                pass
+        return response
+
     available_functions = module_loader.load_modules()
     print(f"\n🚀 Executing Task: {task_data.get('task', 'Unknown Task')}")
 
