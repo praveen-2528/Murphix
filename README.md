@@ -39,6 +39,16 @@ It chains tools (search → read → write → verify), recovers from errors by
 trying different approaches, asks you questions when a request is ambiguous,
 and streams every thought and tool call into the chat as it works.
 
+### Tech Stack & Architecture Highlights
+
+| Layer | Technologies & Implementation |
+| :--- | :--- |
+| **Agent Core & LLM** | Python, recursive reasoning loop (`agent.py`), local Ollama (`gemma3`) pinned to `127.0.0.1` |
+| **Backend & Streaming** | FastAPI, Uvicorn, WebSockets, Pydantic, dynamic plugin loader (`module_loader.py`) |
+| **Desktop & Web UI** | React 19, TypeScript, Tailwind CSS, Tauri 2.0, Three.js, Framer Motion |
+| **Documents & OS Tools** | `PyMuPDF`, `python-docx`, `openpyxl`, `python-pptx`, `psutil`, `pycaw`, `PyQt6` |
+| **Reliability & QA** | LLM JSON auto-repair (`ai_interface.py`), input signature coercion, 20-case `run_checks.py` suite |
+
 ---
 
 ## What Murphix Can Do (73 tools)
